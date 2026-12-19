@@ -41,7 +41,7 @@ header{position:relative;background:radial-gradient(55% 120% at 12% 0,color-mix(
 header::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;display:none;opacity:.08;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .hero{display:grid;gap:20px;padding-top:28px}
 .topbar{display:flex;gap:6px;align-items:center;padding:16px 0 10px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);flex-wrap:wrap}
-.tb{background:transparent;border:1px solid transparent;border-radius:99px;padding:8px 16px;min-height:44px;font:500 13px/1 Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tb{background:transparent;border:1px solid var(--line);border-radius:4px;padding:8px 16px;min-height:44px;font:500 13px/1 Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .tb:hover{color:var(--ink)}
 .tb[aria-current=true]{color:var(--ink);border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:color-mix(in srgb,var(--card) 70%,transparent)}
 .tb #scur{font:italic 600 17px/1 var(--disp);letter-spacing:0;text-transform:none;color:var(--gold)}
@@ -52,6 +52,7 @@ header::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:non
 .ddm .season{flex:none;width:100%;border-color:transparent}
 .homeempty{min-height:40vh;display:grid;place-content:center;text-align:center;color:var(--mut)}
 .homeempty h2{justify-content:center;color:var(--ink)}
+.homeempty .stamp{margin:0;font-size:14px}.homeempty .stamp span{color:var(--mut);margin-inline-end:6px}
 .seasons{display:flex;gap:12px;flex-wrap:wrap}
 .season{display:grid;gap:2px;text-align:start;background:transparent;border:1px solid var(--line);border-radius:var(--r);padding:14px 22px;flex:0 1 240px;min-width:0}
 @media(max-width:600px){.season{flex:1 1 0;padding:12px 14px}}
@@ -96,7 +97,9 @@ input,select,textarea{font:16px Jost,sans-serif;color:var(--ink);background:var(
 input:hover,select:hover{border-color:var(--gold)}
 label{font-size:13px;color:var(--mut);display:block}
 label>input,label>select{margin-top:6px}
-main{padding:8px 16px calc(200px + env(safe-area-inset-bottom))}
+main{padding:8px 16px 40px}
+.foot{text-align:center;color:var(--mut);font:italic 500 15px/1.4 var(--disp);letter-spacing:.04em;padding:58px 16px calc(70px + env(safe-area-inset-bottom));opacity:.8}
+.foot::before{content:"";display:block;width:44px;height:1px;margin:0 auto 18px;background:color-mix(in srgb,var(--gold) 60%,transparent)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .grid{display:grid;gap:14px}
 .g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
@@ -282,6 +285,7 @@ tr.top1{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 10%,trans
  </div>
 </header>
 <main class="wrap" id="main" style="padding-inline:16px"></main>
+<footer class="foot">created by deszczowy + Klaudiusz</footer>
 <datalist id="dl-legends"></datalist>
 <datalist id="dl-players"></datalist>
 <div class="dlg" id="dlg"><div id="dlgbox"></div></div>
@@ -308,6 +312,9 @@ const lgCell=l=>l?`<span class="lg">${pic(l)}<span>${esc(l)}</span></span>`:'–
 const pic=l=>{const c=champ(l),t=String(l||'').split(' - ')[1]||'',f=PN[nrm(c)];const tag=DUP[c]>1&&t?`<i>${esc(t[0])}</i>`:'';
  return `<span class="pf" role="img" tabindex="0" title="${esc(l)}" aria-label="${esc(l)}" data-name="${esc(l)}">${f?`<img src="portraits/${f}.png" alt="" loading="lazy" width="40" height="40">`:`<b>${esc(c.replace(/[^A-Za-z]/g,'').slice(0,2)||'?')}</b>`}${tag}</span>`};
 
+let PUBLIC_BUILD='2026-12-19T20:46:20Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
+async function loadLastPush(){try{const r=await fetch('https://api.github.com/repos/'+PUB_REPO+'/commits/main',{headers:{Accept:'application/vnd.github+json'}});if(r.ok){const j=await r.json();lastPush=j.commit?.committer?.date||null}}catch{}if(!lastPush)lastPush=PUBLIC_BUILD;if(st.page==='home')render()}
+const fmtStamp=iso=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:'long',timeStyle:'short'}).format(new Date(iso))}catch{return iso}};
 let db=null,events=[],mode='connecting',st={view:'events',draft:null,open:null,period:'all',etype:'all',season:'Radiance',loc:'all',ls:{k:'plays',d:-1},mxMin:3,pq:'',xt:[],xl:[],page:'season'};
 const TYPES=['Nexus Night','Skirmish','Other'];
 // organiser or store name found in an event's name -> location it's logged under
@@ -336,6 +343,7 @@ async function deleteEvent(id){
  else{events=events.filter(e=>e.id!==id);saveLocal();refresh()}
 }
 async function connect(){
+ loadLastPush();
  const timer=setTimeout(()=>{if(mode==='connecting'){mode='local';loadLocal();refresh()}},10000);
  try{const r=await fetch('data.json',{cache:'no-cache'});events=await r.json();mode='local'}catch{events=[];mode='local'}clearTimeout(timer);refresh();return;
  if(!db){clearTimeout(timer);if(mode==='connecting'){mode='local';loadLocal();refresh()}return}
@@ -425,7 +433,7 @@ function render(){
  if(st.loc!=='all'&&!allLocs().includes(st.loc))st.loc='all';
  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===st.view));
  const m=$('main');
- if(st.page==='home'){m.innerHTML=`<div class="homeempty"><h2>Home</h2><p>Nothing here yet.</p></div>`;return}
+ if(st.page==='home'){m.innerHTML=`<div class="homeempty">${lastPush?`<p class="stamp"><span>${PUBLIC_BUILD?'Last updated':'Public site last updated'}</span> ${esc(fmtStamp(lastPush))}</p>`:''}</div>`;return}
  if(st.view==='events')m.innerHTML=st.draft?editorHTML():st.open?eventHTML():listHTML();
  else if(st.view==='meta')m.innerHTML=metaHTML();
  else if(st.view==='players')m.innerHTML=playersHTML();
@@ -529,21 +537,13 @@ function playersHTML(){
  if(!ps.length)return `<div class="filt">${periodSel()}</div><h2>Players</h2><p class="empty">No events match these filters.</p>`;
  ps.forEach(p=>{p.n=p.w+p.l+p.d;p.r=wr(p);p.fav=Object.entries(p.legends).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';p.streak=streak(p.seq);});
  ps.sort((a,b)=>b.pts-a.pts||b.wins-a.wins||(b.r??-1)-(a.r??-1)||a.nick.localeCompare(b.nick));
- const by=(f)=>[...ps].sort((a,b)=>f(b)-f(a))[0];
- const reg=by(p=>p.events),stk=by(p=>p.streak),flex=by(p=>Object.keys(p.legends).length),champP=by(p=>p.wins);
  const q=st.pq.toLowerCase();
+ const flt=ps.filter(p=>!q||p.nick.toLowerCase().includes(q)),cap=!q&&!st.allp&&flt.length>10,plist=cap?flt.slice(0,10):flt;
  return `<div class="filt">${periodSel()}<label>Find a player<input id="pq" value="${esc(st.pq)}" placeholder="Nickname"></label></div>
- <h2>${ps[0].pts?esc(ps[0].nick)+' leads with '+ps[0].pts+' points':'Players'}</h2>
- <div class="kpis">
-  <div class="kpi art-k">${artImg(reg.fav,'kimg')}<div class="v">${esc(reg.nick)}</div><div class="s">most loyal regular · ${reg.events} event${reg.events>1?'s':''}</div></div>
-  <div class="kpi art-k">${artImg(stk.fav,'kimg')}<div class="v">${esc(stk.nick)}</div><div class="s">longest match win streak · ${stk.streak} in a row</div></div>
-  <div class="kpi art-k">${artImg(flex.fav,'kimg')}<div class="v">${esc(flex.nick)}</div><div class="s">most legends played · ${Object.keys(flex.legends).length}</div></div>
-  <div class="kpi"><div class="v">${ps.length} players</div><div class="s">have shown up so far</div></div>
- </div>
  <h2>Leaderboard</h2>
  <div class="tbl"><table class="pboard"><thead><tr><th>#</th><th>Player</th><th class="n">Points</th><th class="n">Events</th><th class="n">Event wins</th><th class="n">W-L-D</th><th class="n">Win rate</th><th>Favourite legend</th></tr></thead><tbody>
- ${ps.filter(p=>!q||p.nick.toLowerCase().includes(q)).map((p,i)=>`<tr class="${i===0&&!q?'top1':''}"><td class="rk">${ps.indexOf(p)+1}</td><td><b>${esc(p.nick)}</b></td><td class="n"><b>${p.pts}</b></td><td class="n">${p.events}</td><td class="n">${p.wins}</td><td class="n">${p.w}-${p.l}-${p.d}</td><td class="n">${p.r==null?'–':Math.round(p.r*100)+'%'}</td><td>${lgCell(p.fav)}${Object.keys(p.legends).length>1?` <small class="note">+${Object.keys(p.legends).length-1} more</small>`:''}</td><td class="mx">${p.w}-${p.l}-${p.d} · Win rate ${p.r==null?'–':Math.round(p.r*100)+'%'} · ${p.events} event${p.events===1?'':'s'} · ${p.wins} event win${p.wins===1?'':'s'}</td></tr>`).join('')}
- </tbody></table></div>`;
+ ${plist.map((p,i)=>`<tr class="${i===0&&!q?'top1':''}"><td class="rk">${ps.indexOf(p)+1}</td><td><b>${esc(p.nick)}</b></td><td class="n"><b>${p.pts}</b></td><td class="n">${p.events}</td><td class="n">${p.wins}</td><td class="n">${p.w}-${p.l}-${p.d}</td><td class="n">${p.r==null?'–':Math.round(p.r*100)+'%'}</td><td>${lgCell(p.fav)}</td><td class="mx">${p.w}-${p.l}-${p.d} · Win rate ${p.r==null?'–':Math.round(p.r*100)+'%'} · ${p.events} event${p.events===1?'':'s'} · ${p.wins} event win${p.wins===1?'':'s'}</td></tr>`).join('')}
+ </tbody></table></div>${!q&&flt.length>10?`<div class="row" style="justify-content:center;margin-top:16px"><button class="ghost" id="pmore">${st.allp?'Show top 10':`Show more (${flt.length-10} more)`}</button></div>`:''}`;
 }
 
 function dataHTML(){
@@ -564,6 +564,7 @@ document.addEventListener('click',async ev=>{
  if(b.dataset.page){st.page=b.dataset.page;closeDD();seasonTabs();render();return}
  if(b.dataset.season){st.page='season';closeDD();st.season=b.dataset.season;if(!st.draft){st.open=null}seasonTabs();heroArt();render();return}
  if(b.dataset.xt!==undefined||b.dataset.xl!==undefined){const k=b.dataset.xt!==undefined?'xt':'xl',v=b.dataset[k];st[k]=st[k].includes(v)?st[k].filter(x=>x!==v):[...st[k],v];render();document.querySelector(`[data-${k}="${CSS.escape(v)}"]`)?.focus();return}
+ if(b.id==='pmore'){st.allp=!st.allp;render();return}
  if(b.id==='xclr'){st.xt=[];st.xl=[];render();return}
  if(b.dataset.ms){st.ms=b.dataset.ms;render();document.querySelector(`[data-ms="${b.dataset.ms}"]`)?.focus();return}
  if(b.dataset.rnd){st.rnd=+b.dataset.rnd;render();document.querySelector(`[data-rnd="${b.dataset.rnd}"]`)?.focus();return}
