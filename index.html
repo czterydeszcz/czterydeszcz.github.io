@@ -257,6 +257,7 @@ tr.top1{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 10%,trans
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--card);color:var(--ink);border:1px solid var(--gold);padding:10px 20px;border-radius:99px;display:none;z-index:10}
 .filt{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:26px}
 .filt label{min-width:180px}
+label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);cursor:pointer;min-height:44px}label.chk input{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--gold);flex:none}
 .filt.stick{position:sticky;top:0;z-index:15;margin-top:0;padding:14px 4px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
 @media(max-width:700px){.filt.stick{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}.filt.stick::-webkit-scrollbar{display:none}.filt.stick>*{flex:none}.filt.stick label{min-width:150px}.filt.stick .chips>div{flex-wrap:nowrap}.filt.stick .chip,.filt.stick button.ghost{white-space:nowrap}}
 .chips{display:grid;gap:6px}.chips .chl{font-size:13px;color:var(--mut)}.chips>div{display:flex;flex-wrap:wrap;gap:6px}
@@ -283,6 +284,7 @@ tr.top1{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 10%,trans
    <button data-v="events" aria-current="true">Events</button>
    <button data-v="meta">Meta</button>
    <button data-v="players">Players</button>
+   <button data-v="liga">Liga CentrumMTG</button>
   </nav>
  </div>
 </header>
@@ -314,7 +316,7 @@ const lgCell=l=>l?`<span class="lg">${pic(l)}<span>${esc(l)}</span></span>`:'–
 const pic=l=>{const c=champ(l),t=String(l||'').split(' - ')[1]||'',f=PN[nrm(c)];const tag=DUP[c]>1&&t?`<i>${esc(t[0])}</i>`:'';
  return `<span class="pf" role="img" tabindex="0" title="${esc(l)}" aria-label="${esc(l)}" data-name="${esc(l)}">${f?`<img src="portraits/${f}.png" alt="" loading="lazy" width="40" height="40">`:`<b>${esc(c.replace(/[^A-Za-z]/g,'').slice(0,2)||'?')}</b>`}${tag}</span>`};
 
-let PUBLIC_BUILD='2026-12-19T20:54:15Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
+let PUBLIC_BUILD='2026-12-20T11:28:52Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
 async function loadLastPush(){try{const r=await fetch('https://api.github.com/repos/'+PUB_REPO+'/commits/main',{headers:{Accept:'application/vnd.github+json'}});if(r.ok){const j=await r.json();lastPush=j.commit?.committer?.date||null}}catch{}if(!lastPush)lastPush=PUBLIC_BUILD;if(st.page==='home')render()}
 const fmtStamp=iso=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:'long',timeStyle:'short'}).format(new Date(iso))}catch{return iso}};
 let db=null,events=[],mode='connecting',st={view:'events',draft:null,open:null,period:'all',etype:'all',season:'Radiance',loc:'all',ls:{k:'plays',d:-1},mxMin:3,pq:'',xt:[],xl:[],page:'season'};
@@ -439,6 +441,7 @@ function render(){
  if(st.view==='events')m.innerHTML=st.draft?editorHTML():st.open?eventHTML():listHTML();
  else if(st.view==='meta')m.innerHTML=metaHTML();
  else if(st.view==='players')m.innerHTML=playersHTML();
+ else if(st.view==='liga')m.innerHTML=ligaHTML();
  else{st.view='events';render()}
 }
 function locSel(){return `<label>Location<select id="locf">${[['all','All locations'],...allLocs().map(l=>[l,l])].map(([v,t])=>`<option value="${esc(v)}"${st.loc===v?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`}
@@ -483,6 +486,7 @@ function editorHTML(){
   <label>Location<input id="f-loc" value="${esc(locOf(d))}" list="dl-locs" placeholder="Store name" autocomplete="off"><datalist id="dl-locs">${allLocs().map(l=>`<option value="${esc(l)}">`).join('')}</datalist></label>
   <label>Date<input id="f-date" type="date" value="${esc(d.date)}"></label>
   <label>Format<input id="f-format" value="${esc(d.format)}" list="dl-formats"><datalist id="dl-formats"><option value="Constructed"><option value="Sealed"><option value="Draft"></datalist></label>
+  <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="f-league"${d.league?' checked':''}> Counts for Liga CentrumMTG</label>
   <label style="grid-column:1/-1">Notes<input id="f-notes" value="${esc(d.notes)}" placeholder="Anything worth remembering"></label>
  </div>
  <h3>Players (${nicks.length})</h3>
@@ -533,6 +537,24 @@ function metaHTML(){
  </tbody></table></div>`}`;
 }
 
+function ligaHTML(){
+ const list=sorted().filter(e=>e.league);
+ if(!list.length)return `<h2>Liga CentrumMTG</h2><div class="zone"><h3 style="margin-top:0">No league events yet</h3><p>Only events marked as league events count here. Tick “Counts for Liga CentrumMTG” when editing an event to add it.</p></div>`;
+ const T={};
+ list.forEach(ev=>standings(ev).forEach(r=>{const t=T[r.nick]??={nick:r.nick,pts:0,w:0,l:0,d:0,events:0};t.pts+=r.pts;t.w+=r.w;t.l+=r.l;t.d+=r.d;t.events++}));
+ const ps=Object.values(T);ps.forEach(p=>p.rounds=p.w+p.l+p.d);
+ const byName=(a,b)=>a.nick.localeCompare(b.nick);
+ const cum=[...ps].sort((a,b)=>b.pts-a.pts||b.w-a.w||byName(a,b));
+ const att=[...ps].sort((a,b)=>b.events-a.events||b.rounds-a.rounds||b.pts-a.pts||byName(a,b));
+ const cap=!st.allL&&ps.length>10,n=cap?10:ps.length;
+ const table=(rows,cols)=>`<div class="tbl"><table class="lgb"><thead><tr><th>#</th><th>Player</th>${cols.map(c=>`<th class="n">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,n).map((p,i)=>`<tr class="${i===0?'top1':''}"><td class="rk">${i+1}</td><td><b>${esc(p.nick)}</b></td>${cols.map((c,j)=>`<td class="n">${j===0?'<b>'+c[1](p)+'</b>':c[1](p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ return `<h2>Liga CentrumMTG</h2><p class="note">Counting ${list.length} event${list.length===1?'':'s'}: ${list.map(e=>esc(e.name||'Untitled event')).join(' · ')}</p>
+ <h2>Cumulative score</h2><p class="note">Total tournament points across the league events (win 3, draw 1, a bye counts as a win) with the win-loss-draw breakdown.</p>
+ ${table(cum,[['Points',p=>p.pts],['W-L-D',p=>p.w+'-'+p.l+'-'+p.d]])}
+ <h2>Event attendance</h2><p class="note">How many league events each player has played, and how many rounds in total (byes and top cut included). Ties are broken by rounds played.</p>
+ ${table(att,[['Events',p=>p.events],['Rounds',p=>p.rounds]])}
+ ${ps.length>10?`<div class="row" style="justify-content:center;margin-top:16px"><button class="ghost" id="lmore">${st.allL?'Show top 10':`Show more (${ps.length-10} more)`}</button></div>`:''}`;
+}
 function playersHTML(){
  const list=inPeriod();const A=analyse(list);
  let ps=Object.values(A.P);
@@ -566,6 +588,7 @@ document.addEventListener('click',async ev=>{
  if(b.dataset.page){st.page=b.dataset.page;closeDD();seasonTabs();render();return}
  if(b.dataset.season){st.page='season';closeDD();st.season=b.dataset.season;if(!st.draft){st.open=null}seasonTabs();heroArt();render();return}
  if(b.dataset.xt!==undefined||b.dataset.xl!==undefined){const k=b.dataset.xt!==undefined?'xt':'xl',v=b.dataset[k];st[k]=st[k].includes(v)?st[k].filter(x=>x!==v):[...st[k],v];render();document.querySelector(`[data-${k}="${CSS.escape(v)}"]`)?.focus();return}
+ if(b.id==='lmore'){st.allL=!st.allL;render();return}
  if(b.id==='pmore'){st.allp=!st.allp;render();return}
  if(b.id==='xclr'){st.xt=[];st.xl=[];render();return}
  if(b.dataset.ms){st.ms=b.dataset.ms;render();document.querySelector(`[data-ms="${b.dataset.ms}"]`)?.focus();return}
@@ -590,7 +613,7 @@ document.addEventListener('click',async ev=>{
  if(b.dataset.sc!=null){const m=d.matches[+b.dataset.sc];const ga=+b.dataset.ga,gb=+b.dataset.gb;if(m.ga===ga&&m.gb===gb){m.ga=m.gb=null}else{m.ga=ga;m.gb=gb}b.parentElement.querySelectorAll('[data-sc]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.ga===m.ga&&+x.dataset.gb===m.gb));return}
  if(b.id==='save'||b.id==='save2'){
   const out=JSON.parse(JSON.stringify(d));
-  out.season=seasonOf(out);out.type=typeOf(out);out.location=locOf(out);
+  out.season=seasonOf(out);out.type=typeOf(out);out.location=locOf(out);if(!out.league)delete out.league;
   out.players=out.players.map(p=>({nick:p.nick.trim(),legend:canon(p.legend),...(p.pts!==''&&p.pts!=null?{pts:+p.pts}:{})})).filter(p=>p.nick);
   const seen=new Set();for(const p of out.players){const k=p.nick.toLowerCase();if(seen.has(k)){toast('“'+p.nick+'” is listed twice');return}seen.add(k)}
   const names=new Set(out.players.map(p=>p.nick));
@@ -610,7 +633,7 @@ document.addEventListener('input',ev=>{
  const t=ev.target,d=st.draft;
  if(t.id==='pq'){st.pq=t.value;const pos=t.selectionStart;render();const e=$('pq');e.focus();e.setSelectionRange(pos,pos);return}
  if(!d)return;
- if(t.id==='f-name')d.name=t.value;else if(t.id==='f-date')d.date=t.value;else if(t.id==='f-format')d.format=t.value;else if(t.id==='f-type')d.type=t.value;else if(t.id==='f-loc')d.location=t.value;else if(t.id==='f-season')d.season=t.value;else if(t.id==='f-notes')d.notes=t.value;
+ if(t.id==='f-name')d.name=t.value;else if(t.id==='f-date')d.date=t.value;else if(t.id==='f-format')d.format=t.value;else if(t.id==='f-type')d.type=t.value;else if(t.id==='f-loc')d.location=t.value;else if(t.id==='f-season')d.season=t.value;else if(t.id==='f-notes')d.notes=t.value;else if(t.id==='f-league')d.league=t.checked;
  else if(t.dataset.pi!=null){const p=d.players[+t.dataset.pi];const old=p.nick;p[t.dataset.k]=t.value;
   if(t.dataset.k==='nick'&&old!==t.value){d.matches.forEach(m=>{if(m.a===old.trim())m.a=t.value.trim();if(m.b===old.trim())m.b=t.value.trim()})}
   if(t.dataset.k==='nick'&&!p.legend){/* suggest last legend this player used */}}
