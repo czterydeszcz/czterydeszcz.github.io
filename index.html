@@ -266,6 +266,7 @@ label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);cursor:point
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);padding-top:32px;gap:8px}.art{order:-1;height:210px;gap:10px}.top{padding-bottom:20px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack tbody tr:last-child{border-bottom:0}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em}nav button{font-size:19px;padding-inline:12px}.art span:nth-child(n+6){display:none}}
 @media(prefers-reduced-motion:no-preference){.card{transition:border-color .2s,box-shadow .2s}}
+.lgb tr.excl td{opacity:.5}.exbadge{font-size:.7em;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);border:1px solid var(--line);border-radius:3px;padding:1px 6px;margin-left:6px;opacity:1}
 #new,#new2,#edit,#del,#save,#cancel{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -316,7 +317,7 @@ const lgCell=l=>l?`<span class="lg">${pic(l)}<span>${esc(l)}</span></span>`:'–
 const pic=l=>{const c=champ(l),t=String(l||'').split(' - ')[1]||'',f=PN[nrm(c)];const tag=DUP[c]>1&&t?`<i>${esc(t[0])}</i>`:'';
  return `<span class="pf" role="img" tabindex="0" title="${esc(l)}" aria-label="${esc(l)}" data-name="${esc(l)}">${f?`<img src="portraits/${f}.png" alt="" loading="lazy" width="40" height="40">`:`<b>${esc(c.replace(/[^A-Za-z]/g,'').slice(0,2)||'?')}</b>`}${tag}</span>`};
 
-let PUBLIC_BUILD='2026-12-20T15:46:52Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
+let PUBLIC_BUILD='2026-12-20T16:14:58Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
 async function loadLastPush(){try{const r=await fetch('https://api.github.com/repos/'+PUB_REPO+'/commits/main',{headers:{Accept:'application/vnd.github+json'}});if(r.ok){const j=await r.json();lastPush=j.commit?.committer?.date||null}}catch{}if(!lastPush)lastPush=PUBLIC_BUILD;if(st.page==='home')render()}
 const fmtStamp=iso=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:'long',timeStyle:'short'}).format(new Date(iso))}catch{return iso}};
 let db=null,events=[],mode='connecting',st={view:'events',draft:null,open:null,period:'all',etype:'all',season:'Radiance',loc:'all',ls:{k:'plays',d:-1},mxMin:3,pq:'',xt:[],xl:[],page:'season'};
@@ -547,12 +548,13 @@ function ligaHTML(){
  const cum=[...ps].sort((a,b)=>b.pts-a.pts||b.w-a.w||byName(a,b));
  const att=[...ps].sort((a,b)=>b.events-a.events||b.rounds-a.rounds||b.pts-a.pts||byName(a,b));
  const cap=!st.allL&&ps.length>10,n=cap?10:ps.length;
- const table=(rows,cols)=>`<div class="tbl"><table class="lgb"><thead><tr><th>#</th><th>Player</th>${cols.map(c=>`<th class="n">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,n).map((p,i)=>`<tr class="${i===0?'top1':''}"><td class="rk">${i+1}</td><td><b>${esc(p.nick)}</b></td>${cols.map((c,j)=>`<td class="n">${j===0?'<b>'+c[1](p)+'</b>':c[1](p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ const exc=new Set(cum.slice(0,4).map(p=>p.nick));
+ const table=(rows,cols,ex)=>{let k=0;return `<div class="tbl"><table class="lgb"><thead><tr><th>#</th><th>Player</th>${cols.map(c=>`<th class="n">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,n).map((p,i)=>{const x=ex&&exc.has(p.nick);if(!x)k++;return `<tr class="${!x&&k===1?'top1':''}${x?' excl':''}"><td class="rk">${x?'–':k}</td><td><b>${esc(p.nick)}</b>${x?' <span class="exbadge">Excluded</span>':''}</td>${cols.map((c,j)=>`<td class="n">${j===0?'<b>'+c[1](p)+'</b>':c[1](p)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>`};
  return `<h2>Liga CentrumMTG</h2><p class="note">Counting ${list.length} event${list.length===1?'':'s'}: ${list.map(e=>esc(e.name||'Untitled event')).join(' · ')}</p>
  <h2>Cumulative score</h2><p class="note">Total tournament points across the league events (win 3, draw 1, a bye counts as a win) with the win-loss-draw breakdown.</p>
  ${table(cum,[['Points',p=>p.pts],['W-L-D',p=>p.w+'-'+p.l+'-'+p.d]])}
- <h2>Event attendance</h2><p class="note">How many league events each player has played, and how many rounds in total (byes and top cut included). Ties are broken by rounds played.</p>
- ${table(att,[['Events',p=>p.events],['Rounds',p=>p.rounds]])}
+ <h2>Event attendance</h2><p class="note">How many league events each player has played, and how many rounds in total (byes and top cut included). Ties are broken by rounds played. Players in the top 4 of the cumulative score are excluded here.</p>
+ ${table(att,[['Events',p=>p.events],['Rounds',p=>p.rounds]],true)}
  ${ps.length>10?`<div class="row" style="justify-content:center;margin-top:16px"><button class="ghost" id="lmore">${st.allL?'Show top 10':`Show more (${ps.length-10} more)`}</button></div>`:''}`;
 }
 function playersHTML(){
