@@ -24,6 +24,9 @@
 :root[data-season=Legacy]{--bg:#080f0c;--card:#0e1713;--zone:#14201a;--line:#1f2e27;--mut:#8a9b92;--ink:#e3ebe5;
  --gold:#8fbf94;--acc:#9ad98a;--glow:#7fe0b4;--bar:#4f9a76;--rift:#0b1712;--rift2:#1c3d2f;
  --glow1:#2f9a6a;--glow2:#1d5a5a;--hdr:#0c1a14}
+:root[data-season=Home]{--bg:#0a0b0e;--card:#111317;--zone:#171a1f;--line:#23262d;--mut:#8b8f98;--ink:#e6e7ea;
+ --gold:#b5b9c4;--acc:#c9ccd6;--glow:#aab0c0;--bar:#7b8190;--rift:#0d0e12;--rift2:#22252d;
+ --glow1:#3a3f4c;--glow2:#1c1f27;--hdr:#101216}
 html{transition:background-color .4s}body,header,.card,.kpi,.tbl,.bars,.zone,.season{transition:background-color .4s,border-color .4s,color .4s}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Jost,system-ui,sans-serif;overflow-x:clip}
@@ -270,6 +273,10 @@ label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);cursor:point
 @media(prefers-reduced-motion:no-preference){.card{transition:border-color .2s,box-shadow .2s}}
 .lgb tr.excl td{opacity:.5}.exbadge{font-size:.7em;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);border:1px solid var(--line);border-radius:3px;padding:1px 6px;margin-left:6px;opacity:1}
 @media(max-width:600px){nav button{font-size:16px;padding:12px 10px 16px}.headline{font-size:24px}}
+.pftab td.n,.pftab th.n{text-align:end;white-space:nowrap}.pftab .muted{color:var(--mut)}
+.pftab .hl{display:inline-flex;gap:8px;align-items:center}@media(max-width:600px){.pftab.hist .hn,.pftab.hist th:nth-child(5),.pftab.hist td:nth-child(5){display:none}.pftab.hist td,.pftab.hist th{padding-inline:6px}}
+.nk{cursor:pointer;border-bottom:1px dotted transparent;transition:border-color .15s}.nk:hover,.nk:focus-visible{border-bottom-color:currentColor;outline:0}
+.clog{margin:18px 0 0;padding:18px 22px;border:1px solid var(--line);border-left:2px solid var(--gold);border-radius:4px;background:var(--card)}.clog p{margin:0 0 8px;font-family:var(--disp);font-size:17px;line-height:1.6}.clog p:last-child{margin-bottom:0}.clog .cltime{font-size:13px;color:var(--mut);margin-bottom:10px;letter-spacing:.02em}
 #new,#new2,#edit,#del,#save,#cancel{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -283,6 +290,7 @@ label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);cursor:point
     <button class="tb" id="sbtn" aria-haspopup="true" aria-expanded="false" aria-controls="seasons">Stats <span id="scur"></span><span class="car" aria-hidden="true">▾</span></button>
     <div class="ddm" id="seasons" role="menu" hidden></div>
    </div>
+   <button class="tb" data-page="profile">Profile</button>
   </div>
   <nav id="nav" hidden>
    <button data-v="events" aria-current="true">Events</button>
@@ -316,14 +324,16 @@ const PN={};Object.entries(PORTRAITS).forEach(([k,v])=>PN[nrm(k)]=v);
 const canon=l=>{const t=String(l||'').trim();if(!t)return t;const n=nrm(t);const full=LEGENDS.find(x=>nrm(x)===n);if(full)return full;const byC=LEGENDS.filter(x=>nrm(champ(x))===nrm(champ(t)));if(byC.length===1&&(!t.includes(' - ')||nrm(t.split(' - ')[1])===nrm(byC[0].split(' - ')[1])))return byC[0];return t};
 const artSlug=l=>PN[nrm(champ(canon(l)))];
 const artImg=(l,cls='bg')=>{const f=artSlug(l);return f?`<span class="${cls}" aria-hidden="true"><img src="art/${f}.jpg" alt="" loading="lazy" style="object-position:50% 18%"></span>`:''};
+const CHANGELOG=[{t:'2026-12-21T11:49:00Z',lines:['Added player profiles (very work in progress!)','Added an option to click on a player name anywhere on the site to directly go to that player\'s profile']}];
+const nk=n=>`<span class="nk" data-pnick="${esc(n)}" role="link" tabindex="0">${esc(n)}</span>`;
 const lgCell=l=>l?`<span class="lg">${pic(l)}<span>${esc(l)}</span></span>`:'–';
 const pic=l=>{const c=champ(l),t=String(l||'').split(' - ')[1]||'',f=PN[nrm(c)];const tag=DUP[c]>1&&t?`<i>${esc(t[0])}</i>`:'';
  return `<span class="pf" role="img" tabindex="0" title="${esc(l)}" aria-label="${esc(l)}" data-name="${esc(l)}">${f?`<img src="portraits/${f}.png" alt="" loading="lazy" width="40" height="40">`:`<b>${esc(c.replace(/[^A-Za-z]/g,'').slice(0,2)||'?')}</b>`}${tag}</span>`};
 
-let PUBLIC_BUILD='2026-12-20T20:16:57Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
+let PUBLIC_BUILD='2026-12-21T11:49:25Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
 async function loadLastPush(){try{const r=await fetch('https://api.github.com/repos/'+PUB_REPO+'/commits/main',{headers:{Accept:'application/vnd.github+json'}});if(r.ok){const j=await r.json();lastPush=j.commit?.committer?.date||null}}catch{}if(!lastPush)lastPush=PUBLIC_BUILD;if(st.page==='home')render()}
 const fmtStamp=iso=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:'long',timeStyle:'short'}).format(new Date(iso))}catch{return iso}};
-let db=null,events=[],mode='connecting',st={view:'events',draft:null,open:null,period:'all',etype:'all',season:'Radiance',loc:'all',ls:{k:'plays',d:-1},mxMin:3,pq:'',xt:[],xl:[],page:'season'};
+let db=null,events=[],mode='connecting',st={view:'events',draft:null,open:null,period:'all',etype:'all',season:'Radiance',loc:'all',ls:{k:'plays',d:-1},mxMin:3,pq:'',pf:'',pfq:'',pft:'legends',xt:[],xl:[],page:'season'};
 const TYPES=['Nexus Night','Skirmish','Other'];
 // organiser or store name found in an event's name -> location it's logged under
 const LOC_ALIAS={'gamers ranch':'Centrum MTG','centrum mtg':'Centrum MTG'};
@@ -427,8 +437,9 @@ function refresh(){
 }
 function closeDD(){$('seasons').hidden=true;$('sbtn').setAttribute('aria-expanded','false')}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.dd'))closeDD()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('seasons').hidden){closeDD();$('sbtn').focus()}});
-function seasonTabs(){document.documentElement.dataset.season=st.season;const n=c=>events.filter(e=>seasonOf(e)===c).length;$('scur').textContent=st.page==='season'?st.season:'';document.querySelectorAll('.tb[data-page]').forEach(b=>b.setAttribute('aria-current',st.page===b.dataset.page));$('sbtn').setAttribute('aria-current',st.page==='season');$('nav').hidden=st.page!=='season';$('seasons').innerHTML=SEASONS.map(x=>`<button role="menuitem" class="season" data-season="${x.n}" aria-selected="${st.page==='season'&&st.season===x.n}"><b>${x.n}</b><small>${x.s} · ${n(x.n)} event${n(x.n)===1?'':'s'}</small></button>`).join('')}
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-pnick],[data-goev]')){e.preventDefault();e.target.click();return}
+ if(e.key==='Escape'&&!$('seasons').hidden){closeDD();$('sbtn').focus()}});
+function seasonTabs(){document.documentElement.dataset.season=(st.page==='home'||st.page==='changelog'?'Home':st.season);const n=c=>events.filter(e=>seasonOf(e)===c).length;$('scur').textContent=st.page==='season'?st.season:'';document.querySelectorAll('.tb[data-page]').forEach(b=>b.setAttribute('aria-current',st.page===b.dataset.page));$('sbtn').setAttribute('aria-current',st.page==='season');$('nav').hidden=st.page!=='season';$('seasons').innerHTML=SEASONS.map(x=>`<button role="menuitem" class="season" data-season="${x.n}" aria-selected="${st.page==='season'&&st.season===x.n}"><b>${x.n}</b><small>${x.s} · ${n(x.n)} event${n(x.n)===1?'':'s'}</small></button>`).join('')}
 function heroArt(){seasonTabs();
  const A=analyse(sorted());const legs=Object.values(A.L).filter(l=>artSlug(l.name)).sort((a,b)=>b.plays-a.plays);
  const pick=legs.slice(0,5).map(l=>l.name);
@@ -441,7 +452,10 @@ function render(){
  if(st.loc!=='all'&&!allLocs().includes(st.loc))st.loc='all';
  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===st.view));
  const m=$('main');
- if(st.page==='home'){m.innerHTML=`<div class="homeempty"><p class="homenote">Hej! Jeśli chcesz mi pomóc w uzupełnianiu info i danych (byłeś na Nexus Night który jest na stronie i pamiętasz legendy swoich znajomych albo twoją, daj mi znać na discordzie.<br><span class="dc" style="margin-top:10px"><svg viewBox="0 0 24 24" aria-label="Discord"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>rainfour</span></p>${lastPush?`<p class="stamp"><span>${PUBLIC_BUILD?'Last updated':'Public site last updated'}</span> ${esc(fmtStamp(lastPush))}</p>`:''}</div>`;return}
+ profTheme();
+ if(st.page==='profile'){m.innerHTML=profileHTML();return}
+ if(st.page==='changelog'){m.innerHTML=`<div class="homeempty" style="place-content:start;text-align:left;max-width:640px;margin:0 auto"><div><button class="ghost" style="border:1px solid var(--line);padding:8px 16px" data-page="home">← Home</button></div><h2 style="justify-content:flex-start;margin-top:22px">Changelog</h2>${CHANGELOG.map(c=>`<div class="clog"><div class="cltime">${esc(fmtStamp(c.t))}</div>${c.lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`).join('')}</div>`;return}
+ if(st.page==='home'){m.innerHTML=`<div class="homeempty"><p class="homenote">Hej! Jeśli chcesz mi pomóc w uzupełnianiu info i danych (byłeś na Nexus Night który jest na stronie i pamiętasz legendy swoich znajomych albo twoją, daj mi znać na discordzie.<br><span class="dc" style="margin-top:10px"><svg viewBox="0 0 24 24" aria-label="Discord"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>rainfour</span></p><div class="row" style="justify-content:center;margin:0 0 26px"><button class="ghost" style="border:1px solid var(--line);padding:10px 22px" data-page="changelog">Changelog</button></div>${lastPush?`<p class="stamp"><span>${PUBLIC_BUILD?'Last updated':'Public site last updated'}</span> ${esc(fmtStamp(lastPush))}</p>`:''}</div>`;return}
  if(st.view==='events')m.innerHTML=st.draft?editorHTML():st.open?eventHTML():listHTML();
  else if(st.view==='meta')m.innerHTML=metaHTML();
  else if(st.view==='players')m.innerHTML=playersHTML();
@@ -458,7 +472,7 @@ function listHTML(){
  const s=sorted().filter(matchF);
  const card=e=>{const r=standings(e);const w=r.length>1?r[0]:null;const[y,m,dd]=(e.date||'').split('-').map(Number);const mon=e.date?new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short'}):'';
   const sp=w&&w.legend?artSlug(w.legend):'';const art=sp?`<span class="splash" aria-hidden="true"><img src="art/${sp}.jpg" alt="" loading="lazy"></span>`:'';const miss=(e.players||[]).filter(p=>!p.legend).length;
-  return `<button class="card${art?'':' noart'}" data-open="${esc(e.id)}">${art}<span><span class="dt">${e.date?`<b>${dd}</b> ${esc(mon)}`:''} · ${esc(typeOf(e))}</span><span class="nm">${esc(e.name||'Untitled event')}</span><span class="mt">${(e.players||[]).length} players${w?` · won by <b>${esc(w.nick)}</b>`:''}${miss?` · <span style="color:var(--acc)">${miss} legend${miss>1?'s':''} missing</span>`:''}</span></span></button>`};
+  return `<button class="card${art?'':' noart'}" data-open="${esc(e.id)}">${art}<span><span class="dt">${e.date?`<b>${dd}</b> ${esc(mon)}`:''} · ${esc(typeOf(e))}</span><span class="nm">${esc(e.name||'Untitled event')}</span><span class="mt">${(e.players||[]).length} players${w?` · won by <b>${nk(w.nick)}</b>`:''}${miss?` · <span style="color:var(--acc)">${miss} legend${miss>1?'s':''} missing</span>`:''}</span></span></button>`};
  return `<div class="sechead"><h2>Events</h2><button class="pri" id="new">New event</button></div>${sorted().length?`<div class="filt">${typeSel()}${locSel()}</div>`:''}
  ${mode==='connecting'?'<p class="empty">Loading saved events…</p>':!sorted().length?`<div class="zone"><h3 style="margin-top:0">No ${esc(st.season)} events yet</h3><p>Check back after the next event.</p><button class="pri" id="new2">Log the first event</button></div>`:s.length?`<div class="cards">${s.map(card).join('')}</div>`:'<p class="empty">No events match these filters in this season.</p>'}`;
 }
@@ -466,13 +480,13 @@ function eventHTML(){
  const e=events.find(x=>x.id===st.open);if(!e){st.open=null;return listHTML()}
  const rows=standings(e);const rounds=[...new Set((e.matches||[]).map(m=>m.r))].sort((a,b)=>a-b);
  return `<div class="row" style="margin-top:22px;justify-content:space-between"><button class="ghost" id="back">← All events</button><div class="row"><button id="edit">Edit</button><button class="ghost" id="del">Delete</button></div></div>
- <div class="evhero">${rows[0]?artImg(rows[0].legend):''}<div class="eyebrow">${esc(typeOf(e))}${locOf(e)?' · '+esc(locOf(e)):''} · ${esc(fmtDate(e.date))}${e.format?' · '+esc(e.format):''}</div><h2>${esc(e.name||'Untitled event')}</h2><p>${rows.length} players · ${rounds.length} rounds</p>${rows.length>1?`<div class="champ"><em>${esc(rows[0].nick)}</em> took first with ${esc(rows[0].legend||'an unknown legend')}</div>`:''}</div>
+ <div class="evhero">${rows[0]?artImg(rows[0].legend):''}<div class="eyebrow">${esc(typeOf(e))}${locOf(e)?' · '+esc(locOf(e)):''} · ${esc(fmtDate(e.date))}${e.format?' · '+esc(e.format):''}</div><h2>${esc(e.name||'Untitled event')}</h2><p>${rows.length} players · ${rounds.length} rounds</p>${rows.length>1?`<div class="champ"><em>${nk(rows[0].nick)}</em> took first with ${esc(rows[0].legend||'an unknown legend')}</div>`:''}</div>
  ${e.notes?`<p>${esc(e.notes)}</p>`:''}
  <h3>Standings</h3><div class="tbl"><table class="stand"><thead><tr><th>#</th><th>Player</th><th>Legend</th><th class="n">Points</th><th class="n">W-L-D</th><th class="n">Games</th><th class="n">OMW</th></tr></thead><tbody>
- ${rows.map((r,i)=>`<tr class="${i===0?'top1':''}"><td class="rk">${i+1}</td><td><b>${esc(r.nick)}</b>${r.tc?` <span class="pill">${esc(r.tc)}</span>`:''}</td><td>${lgCell(r.legend)}</td><td class="n"><b>${r.pts}</b></td><td class="n">${r.w}-${r.l}-${r.d}</td><td class="n">${r.gw}-${r.gl}</td><td class="n">${r.opp.length?Math.round(r.omw*100)+'%':'–'}</td><td class="mx">Games ${r.gw}-${r.gl} · OMW ${r.opp.length?Math.round(r.omw*100)+'%':'–'}</td></tr>`).join('')}
+ ${rows.map((r,i)=>`<tr class="${i===0?'top1':''}"><td class="rk">${i+1}</td><td><b>${nk(r.nick)}</b>${r.tc?` <span class="pill">${esc(r.tc)}</span>`:''}</td><td>${lgCell(r.legend)}</td><td class="n"><b>${r.pts}</b></td><td class="n">${r.w}-${r.l}-${r.d}</td><td class="n">${r.gw}-${r.gl}</td><td class="n">${r.opp.length?Math.round(r.omw*100)+'%':'–'}</td><td class="mx">Games ${r.gw}-${r.gl} · OMW ${r.opp.length?Math.round(r.omw*100)+'%':'–'}</td></tr>`).join('')}
  </tbody></table></div>
  ${rounds.length?`<div class="sechead" style="margin-top:30px"><h3 style="margin:0">Rounds</h3><div class="rtabs" role="tablist">${rounds.map(rn=>`<button role="tab" class="rtab" data-rnd="${esc(rn)}" aria-selected="${curRound(rounds)===rn}">${esc(rLab(e,rn)||rn)}</button>`).join('')}</div></div>
- <div class="mlist">${e.matches.filter(m=>m.r===curRound(rounds)).map(m=>{const la=legOf(e,m.a),lb=legOf(e,m.b);if(!m.b)return `<div class="mrow"><span class="pa win">${esc(m.a)}</span><span class="sc"><span class="pill">Bye</span></span><span class="pb"></span></div>`;const done=m.ga!=null;const aw=done&&m.ga>m.gb,bw=done&&m.gb>m.ga;return `<div class="mrow"><span class="pa${aw?' win':bw?' lose':''}">${la?pic(la):''}<span>${esc(m.a)}</span></span><span class="sc">${done?`${m.ga}<i>–</i>${m.gb}`:'<span class="note">–</span>'}</span><span class="pb${bw?' win':aw?' lose':''}"><span>${esc(m.b)}</span>${lb?pic(lb):''}</span></div>`}).join('')}</div>`:''}`;
+ <div class="mlist">${e.matches.filter(m=>m.r===curRound(rounds)).map(m=>{const la=legOf(e,m.a),lb=legOf(e,m.b);if(!m.b)return `<div class="mrow"><span class="pa win">${nk(m.a)}</span><span class="sc"><span class="pill">Bye</span></span><span class="pb"></span></div>`;const done=m.ga!=null;const aw=done&&m.ga>m.gb,bw=done&&m.gb>m.ga;return `<div class="mrow"><span class="pa${aw?' win':bw?' lose':''}">${la?pic(la):''}<span>${nk(m.a)}</span></span><span class="sc">${done?`${m.ga}<i>–</i>${m.gb}`:'<span class="note">–</span>'}</span><span class="pb${bw?' win':aw?' lose':''}"><span>${nk(m.b)}</span>${lb?pic(lb):''}</span></div>`}).join('')}</div>`:''}`;
 }
 const curRound=rs=>rs.includes(st.rnd)?st.rnd:rs[rs.length-1];
 const legOf=(e,n)=>(e.players||[]).find(p=>p.nick===n)?.legend||'';
@@ -552,7 +566,7 @@ function ligaHTML(){
  const att=[...ps].sort((a,b)=>b.events-a.events||b.rounds-a.rounds||b.pts-a.pts||byName(a,b));
  const cap=!st.allL&&ps.length>10,n=cap?10:ps.length;
  const exc=new Set(cum.slice(0,4).map(p=>p.nick));
- const table=(rows,cols,ex)=>{let k=0;return `<div class="tbl"><table class="lgb"><thead><tr><th>#</th><th>Player</th>${cols.map(c=>`<th class="n">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,n).map((p,i)=>{const x=ex&&exc.has(p.nick);if(!x)k++;return `<tr class="${!x&&k===1?'top1':''}${x?' excl':''}"><td class="rk">${x?'–':k}</td><td><b>${esc(p.nick)}</b>${x?' <span class="exbadge">Excluded</span>':''}</td>${cols.map((c,j)=>`<td class="n">${j===0?'<b>'+c[1](p)+'</b>':c[1](p)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>`};
+ const table=(rows,cols,ex)=>{let k=0;return `<div class="tbl"><table class="lgb"><thead><tr><th>#</th><th>Player</th>${cols.map(c=>`<th class="n">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,n).map((p,i)=>{const x=ex&&exc.has(p.nick);if(!x)k++;return `<tr class="${!x&&k===1?'top1':''}${x?' excl':''}"><td class="rk">${x?'–':k}</td><td><b>${nk(p.nick)}</b>${x?' <span class="exbadge">Excluded</span>':''}</td>${cols.map((c,j)=>`<td class="n">${j===0?'<b>'+c[1](p)+'</b>':c[1](p)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>`};
  return `<h2>Liga CentrumMTG</h2><p class="note">Counting ${list.length} event${list.length===1?'':'s'}: ${list.map(e=>esc(e.name||'Untitled event')).join(' · ')}</p>
  <h2>Cumulative score</h2><p class="note">Total tournament points across the league events (win 3, draw 1, a bye counts as a win) with the win-loss-draw breakdown.</p>
  ${table(cum,[['Points',p=>p.pts],['W-L-D',p=>p.w+'-'+p.l+'-'+p.d]])}
@@ -571,8 +585,68 @@ function playersHTML(){
  return `<div class="filt stick">${periodSel()}<label>Find a player<input id="pq" value="${esc(st.pq)}" placeholder="Nickname"></label></div>
  <h2>Leaderboard</h2>
  <div class="tbl"><table class="pboard"><thead><tr><th>#</th><th>Player</th><th class="n">Points</th><th class="n">Events</th><th class="n">Event wins</th><th class="n">W-L-D</th><th class="n">Win rate</th><th>Favourite legend</th></tr></thead><tbody>
- ${plist.map((p,i)=>`<tr class="${i===0&&!q?'top1':''}"><td class="rk">${ps.indexOf(p)+1}</td><td><b>${esc(p.nick)}</b></td><td class="n"><b>${p.pts}</b></td><td class="n">${p.events}</td><td class="n">${p.wins}</td><td class="n">${p.w}-${p.l}-${p.d}</td><td class="n">${p.r==null?'–':Math.round(p.r*100)+'%'}</td><td>${lgCell(p.fav)}</td><td class="mx">${p.w}-${p.l}-${p.d} · Win rate ${p.r==null?'–':Math.round(p.r*100)+'%'} · ${p.events} event${p.events===1?'':'s'} · ${p.wins} event win${p.wins===1?'':'s'}</td></tr>`).join('')}
+ ${plist.map((p,i)=>`<tr class="${i===0&&!q?'top1':''}"><td class="rk">${ps.indexOf(p)+1}</td><td><b>${nk(p.nick)}</b></td><td class="n"><b>${p.pts}</b></td><td class="n">${p.events}</td><td class="n">${p.wins}</td><td class="n">${p.w}-${p.l}-${p.d}</td><td class="n">${p.r==null?'–':Math.round(p.r*100)+'%'}</td><td>${lgCell(p.fav)}</td><td class="mx">${p.w}-${p.l}-${p.d} · Win rate ${p.r==null?'–':Math.round(p.r*100)+'%'} · ${p.events} event${p.events===1?'':'s'} · ${p.wins} event win${p.wins===1?'':'s'}</td></tr>`).join('')}
  </tbody></table></div>${!q&&flt.length>10?`<div class="row" style="justify-content:center;margin-top:16px"><button class="ghost" id="pmore">${st.allp?'Show top 10':`Show more (${flt.length-10} more)`}</button></div>`:''}`;
+}
+
+/* profile colour theme from the favourite legend */
+const DOMH={Fury:4,Body:28,Mind:212,Calm:142,Chaos:276,Order:48};
+const DOMS={"Ahri":"Calm/Mind","Akali":"Fury/Calm","Ambessa":"Body/Order","Annie":"Fury/Chaos","Azir":"Calm/Order","Darius":"Fury/Order","Diana":"Mind/Chaos","Draven":"Fury/Chaos","Ekko":"Fury/Mind","Evelynn":"Body/Chaos","Ezreal":"Mind/Chaos","Fiora":"Body/Order","Garen":"Body/Order","Irelia":"Calm/Chaos","Ivern":"Calm/Order","Jarvan IV":"Body/Order","Jax":"Calm/Body","Jayce":"Mind/Body","Jhin":"Fury/Mind","Jinx":"Fury/Chaos","Kai'Sa":"Fury/Mind","Kennen":"Order/Chaos","Kha'Zix":"Body/Chaos","K'Sante":"Calm/Body","LeBlanc":"Mind/Order","Lee Sin":"Calm/Body","Leona":"Calm/Order","Lillia":"Calm/Mind","Lucian":"Fury/Body","Lux":"Mind/Order","Master Yi":"Calm/Body","Mel":"Mind/Chaos","Miss Fortune":"Body/Chaos","Mordekaiser":"Fury/Order","Nasus":"Calm/Mind","Orianna":"Calm/Mind","Ornn":"Calm/Mind","Poppy":"Body/Order","Pyke":"Fury/Chaos","Rek'Sai":"Fury/Order","Renata Glasc":"Mind/Order","Renekton":"Fury/Body","Rengar":"Fury/Body","Riven":"Calm/Chaos","Rumble":"Fury/Mind","Seraphine":"Mind/Order","Sett":"Body/Order","Shen":"Calm/Order","Sivir":"Body/Chaos","Teemo":"Mind/Chaos","Vex":"Calm/Chaos","Vi":"Fury/Order","Viktor":"Mind/Order","Volibear":"Fury/Body","Yasuo":"Calm/Chaos","Zed":"Fury/Chaos","Ziggs":"Fury/Chaos"};
+const domsOf=l=>{const d=DOMS[String(l||'').split(' - ')[0].trim()];return d?d.split('/'):null};
+const THEME_VARS=['--bg','--card','--zone','--line','--mut','--ink','--gold','--acc','--glow','--bar','--rift','--rift2','--glow1','--glow2','--hdr'];
+function paintTheme(a,b){const r=document.documentElement.style,h=DOMH[a],k=DOMH[b];
+ const v={'--bg':`hsl(${h} 26% 5%)`,'--card':`hsl(${h} 22% 8%)`,'--zone':`hsl(${h} 20% 11%)`,'--line':`hsl(${h} 18% 17%)`,'--mut':`hsl(${h} 9% 62%)`,'--ink':`hsl(${h} 16% 92%)`,'--gold':`hsl(${h} 55% 66%)`,'--acc':`hsl(${k} 68% 66%)`,'--glow':`hsl(${h} 70% 72%)`,'--bar':`hsl(${h} 44% 52%)`,'--rift':`hsl(${h} 26% 7%)`,'--rift2':`hsl(${k} 40% 20%)`,'--glow1':`hsl(${h} 62% 42%)`,'--glow2':`hsl(${k} 58% 36%)`,'--hdr':`hsl(${h} 30% 9%)`};
+ THEME_VARS.forEach(x=>r.setProperty(x,v[x]))}
+function clearTheme(){const r=document.documentElement.style;THEME_VARS.forEach(k=>r.removeProperty(k))}
+function profTheme(){
+ if(st.page!=='profile'||!st.pf){clearTheme();return}
+ const A=analyse(allSorted()),P=A.P[st.pf];const fav=P&&Object.entries(P.legends).sort((a,b)=>b[1]-a[1])[0]?.[0];
+ const d=domsOf(fav);if(!d){clearTheme();return}paintTheme(d[0],d[1])}
+
+/* ---------- profile ---------- */
+function pfStats(nick){
+ const evs=allSorted().filter(e=>(e.players||[]).some(p=>p.nick===nick));
+ const A=analyse(allSorted()),P=A.P[nick]||{events:0,pts:0,w:0,l:0,d:0,gw:0,gl:0,wins:0,legends:{},vs:{},seq:[]};
+ const hist=[],LG={},VL={};let tops=0,best=null;
+ evs.forEach(ev=>{
+  const rows=standings(ev),i=rows.findIndex(r=>r.nick===nick),r=rows[i],map={};(ev.players||[]).forEach(p=>{map[p.nick]=canon(p.legend)||''});
+  const top=i<(rows.topN||Math.max(1,Math.ceil(rows.length/4)));if(top&&rows.length>1)tops++;
+  if(best==null||i<best.i)best={i,ev};
+  hist.push({ev,place:i+1,total:rows.length,r,legend:map[nick]||'',tc:r.tc||''});
+  const my=map[nick];
+  (ev.matches||[]).forEach(m=>{
+   if(!m.b||m.ga==null||m.gb==null)return;
+   let me,opp,g1,g2;if(m.a===nick){opp=m.b;g1=m.ga;g2=m.gb}else if(m.b===nick){opp=m.a;g1=m.gb;g2=m.ga}else return;
+   const res=g1>g2?'w':g1<g2?'l':'d',ol=map[opp];
+   if(my&&ol&&my!==ol){}
+   if(my){(LG[my]??={name:my,w:0,l:0,d:0})[res]++}
+   if(ol)(VL[ol]??={name:ol,w:0,l:0,d:0})[res]++;
+  });
+ });
+ return {P,hist,LG:Object.values(LG),VL:Object.values(VL),tops,best,evs};
+}
+const shortD=d=>{if(!d)return'';const[y,m,x]=d.split('-').map(Number);return new Date(y,m-1,x).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+function profileHTML(){
+ const nicks=[...new Set(events.flatMap(e=>(e.players||[]).map(p=>p.nick)))].sort((a,b)=>a.localeCompare(b));
+ const q=st.pfq.trim().toLowerCase();
+ const sug=q?nicks.filter(n=>n.toLowerCase().includes(q)).slice(0,10):[];
+ const head=`<h2>Player profile</h2><div class="filt"><label style="flex:1;min-width:240px">Search a player<input id="pfq" value="${esc(st.pfq)}" placeholder="Start typing a nickname" autocomplete="off"></label></div>
+ <div class="chips" id="pfsug" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px">${sug.map(n=>`<button class="chip" data-pf="${esc(n)}"${n===st.pf?' aria-pressed="true"':''}>${esc(n)}</button>`).join('')}</div>`;
+ if(!st.pf||!nicks.includes(st.pf))return head+`<p class="empty">${nicks.length?'Pick a player to see their stats.':'No events yet.'}</p>`;
+ const d=pfStats(st.pf),P=d.P,n=P.w+P.l+P.d,r=wr(P);
+ const fav=Object.entries(P.legends).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';
+ const bestL=[...d.LG].filter(x=>x.w+x.l+x.d>=3).sort((a,b)=>wr(b)-wr(a)||(b.w+b.l+b.d)-(a.w+a.l+a.d))[0];
+ const opps=Object.entries(P.vs).map(([k,v])=>({nick:k,...v,n:v.w+v.l+v.d})).sort((a,b)=>b.n-a.n||a.nick.localeCompare(b.nick));
+ const rec=x=>`${x.w}-${x.l}-${x.d}`,pc=x=>{const v=wr(x);return v==null?'–':Math.round(v*100)+'%'};
+ const kpi=(v,l)=>`<div class="kpi" style="min-height:104px;padding:18px"><div class="v" style="font-size:clamp(24px,2.6vw,30px);white-space:nowrap">${v}</div><div class="s">${l}</div></div>`;
+ const place=h=>h.tc==='Champion'||h.place===1&&h.total>1?'1st':h.place+'/'+h.total;
+ return head+`<h2 style="margin-top:28px">${esc(st.pf)}</h2>
+ <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:14px 0 8px">
+  ${kpi(P.events,'events played')}${kpi(rec(P),'W-L-D')}${kpi(pc(P),'win rate')}${kpi(P.wins,'event wins')}${kpi(d.tops,'top-quarter finishes')}${kpi(P.gw+'-'+P.gl,'games won-lost')}
+ </div>
+ <div style="display:flex;flex-wrap:wrap;gap:10px 36px;margin:14px 0 4px;align-items:center"><div class="note" style="display:flex;gap:10px;align-items:center;margin:0"><span>Favourite legend</span>${fav?lgCell(fav):'–'}${domsOf(fav)?`<b style="color:var(--gold);font-weight:500">${domsOf(fav).join(' · ')}</b>`:''}</div>${bestL?`<div class="note" style="display:flex;gap:10px;align-items:center;margin:0"><span>Best legend (3+ matches)</span>${lgCell(bestL.name)}<b>${pc(bestL)}</b></div>`:''}</div>
+ <div class="rtabs" role="tablist" style="margin:26px 0 16px">${[['legends','Legends played'],['against','Against legends'],['opps','Opponents'],['history','Event history']].map(([k,t])=>`<button role="tab" class="rtab" data-pft="${k}" aria-selected="${st.pft===k}">${t}</button>`).join('')}</div>
+ ${st.pft==='against'?`${d.VL.length?`<div class="tbl"><table class="pftab"><thead><tr><th>Opponent legend</th><th class="n">Matches</th><th class="n">W-L-D</th><th class="n">Win rate</th></tr></thead><tbody>${[...d.VL].sort((a,b)=>(b.w+b.l+b.d)-(a.w+a.l+a.d)).slice(0,10).map(x=>`<tr><td>${lgCell(x.name)}</td><td class="n">${x.w+x.l+x.d}</td><td class="n">${rec(x)}</td><td class="n"><b>${pc(x)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No opponent legends known yet.</p>'}`:st.pft==='opps'?`${opps.length?`<div class="tbl"><table class="pftab"><thead><tr><th>Opponent</th><th class="n">Matches</th><th class="n">W-L-D</th></tr></thead><tbody>${opps.slice(0,10).map(x=>`<tr><td><button class="ghost" data-pf="${esc(x.nick)}" style="padding:0;min-height:0;font-weight:600">${esc(x.nick)}</button></td><td class="n">${x.n}</td><td class="n">${rec(x)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No matches yet.</p>'}`:st.pft==='history'?`<div class="tbl"><table class="pftab hist"><thead><tr><th>Date</th><th>Event</th><th class="n">Place</th><th class="n">Points</th><th class="n">W-L-D</th><th>Legend</th></tr></thead><tbody>${d.hist.map(h=>`<tr><td style="white-space:nowrap">${esc(shortD(h.ev.date))}</td><td><span class="nk" data-goev="${esc(h.ev.id)}" role="link" tabindex="0">${esc(h.ev.name||'Untitled event')}</span>${h.tc?` <small class="muted">· ${esc(h.tc)}</small>`:''}</td><td class="n"><b>${place(h)}</b></td><td class="n">${h.r.pts}</td><td class="n">${h.r.w}-${h.r.l}-${h.r.d}</td><td>${h.legend?`<span class="hl">${pic(h.legend)}<span class="hn">${esc(h.legend)}</span></span>`:'–'}</td></tr>`).join('')}</tbody></table></div>`:`${d.LG.length?`<div class="tbl"><table class="pftab"><thead><tr><th>Legend</th><th class="n">Matches</th><th class="n">W-L-D</th><th class="n">Win rate</th></tr></thead><tbody>${[...d.LG].sort((a,b)=>(b.w+b.l+b.d)-(a.w+a.l+a.d)).map(x=>`<tr><td>${lgCell(x.name)}</td><td class="n">${x.w+x.l+x.d}</td><td class="n">${rec(x)}</td><td class="n"><b>${pc(x)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No legends filled in for this player yet.</p>'}`}`;
 }
 
 function dataHTML(){
@@ -588,11 +662,15 @@ function ask(html,okText,fn){$('dlgbox').innerHTML=html+`<div class="row" style=
 /* ---------- events ---------- */
 function redrawEditor(focusId){render();if(focusId){const e=$(focusId);if(e){e.focus();}}}
 document.addEventListener('click',async ev=>{
+ const goEl=ev.target.closest('[data-goev]');if(goEl&&!st.draft){const e=events.find(x=>x.id===goEl.dataset.goev);if(e){ev.preventDefault();st.page='season';st.season=seasonOf(e);st.view='events';st.open=e.id;st.rnd=null;closeDD();seasonTabs();heroArt();render();scrollTo({top:0});return}}
+ const nkEl=ev.target.closest('[data-pnick]');if(nkEl&&!st.draft){ev.preventDefault();ev.stopPropagation();st.page='profile';st.pf=nkEl.dataset.pnick;st.pfq=st.pf;closeDD();seasonTabs();render();scrollTo({top:0});return}
  const b=ev.target.closest('button');if(!b)return;const d=st.draft;
  if(b.id==='sbtn'){const o=$('seasons').hidden;$('seasons').hidden=!o;b.setAttribute('aria-expanded',o);if(o)$('seasons').querySelector('[aria-selected=true],button')?.focus({preventScroll:true});return}
  if(b.dataset.page){st.page=b.dataset.page;closeDD();seasonTabs();render();return}
  if(b.dataset.season){st.page='season';closeDD();st.season=b.dataset.season;if(!st.draft){st.open=null}seasonTabs();heroArt();render();return}
  if(b.dataset.xt!==undefined||b.dataset.xl!==undefined){const k=b.dataset.xt!==undefined?'xt':'xl',v=b.dataset[k];st[k]=st[k].includes(v)?st[k].filter(x=>x!==v):[...st[k],v];render();document.querySelector(`[data-${k}="${CSS.escape(v)}"]`)?.focus();return}
+ if(b.dataset.pft){st.pft=b.dataset.pft;render();document.querySelector(`[data-pft="${b.dataset.pft}"]`)?.focus();return}
+ if(b.dataset.pf!==undefined){st.pf=b.dataset.pf;st.pfq=b.dataset.pf;render();scrollTo({top:0});return}
  if(b.id==='lmore'){st.allL=!st.allL;render();return}
  if(b.id==='pmore'){st.allp=!st.allp;render();return}
  if(b.id==='xclr'){st.xt=[];st.xl=[];render();return}
@@ -636,6 +714,7 @@ document.addEventListener('click',async ev=>{
 });
 document.addEventListener('input',ev=>{
  const t=ev.target,d=st.draft;
+ if(t.id==='pfq'){st.pfq=t.value;const ex=[...new Set(events.flatMap(e=>(e.players||[]).map(p=>p.nick)))].find(n=>n.toLowerCase()===t.value.trim().toLowerCase());if(ex)st.pf=ex;const pos=t.selectionStart;render();const e=$('pfq');e.focus();e.setSelectionRange(pos,pos);return}
  if(t.id==='pq'){st.pq=t.value;const pos=t.selectionStart;render();const e=$('pq');e.focus();e.setSelectionRange(pos,pos);return}
  if(!d)return;
  if(t.id==='f-name')d.name=t.value;else if(t.id==='f-date')d.date=t.value;else if(t.id==='f-format')d.format=t.value;else if(t.id==='f-type')d.type=t.value;else if(t.id==='f-loc')d.location=t.value;else if(t.id==='f-season')d.season=t.value;else if(t.id==='f-notes')d.notes=t.value;else if(t.id==='f-league')d.league=t.checked;
