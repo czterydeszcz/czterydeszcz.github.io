@@ -24,6 +24,9 @@
 :root[data-season=Legacy]{--bg:#080f0c;--card:#0e1713;--zone:#14201a;--line:#1f2e27;--mut:#8a9b92;--ink:#e3ebe5;
  --gold:#8fbf94;--acc:#9ad98a;--glow:#7fe0b4;--bar:#4f9a76;--rift:#0b1712;--rift2:#1c3d2f;
  --glow1:#2f9a6a;--glow2:#1d5a5a;--hdr:#0c1a14}
+:root[data-season=Lifetime]{--bg:#0a1018;--card:#101a26;--zone:#16222f;--line:#233546;--mut:#8ea3b8;--ink:#e6eef7;
+ --gold:#8fd0f5;--acc:#a9defa;--glow:#8cd2fa;--bar:#5fb4e6;--rift:#0c141d;--rift2:#1f4560;
+ --glow1:#2f6c96;--glow2:#1c3d57;--hdr:#0e1722}
 :root[data-season=Home]{--bg:#0a0b0e;--card:#111317;--zone:#171a1f;--line:#23262d;--mut:#8b8f98;--ink:#e6e7ea;
  --gold:#b5b9c4;--acc:#c9ccd6;--glow:#aab0c0;--bar:#7b8190;--rift:#0d0e12;--rift2:#22252d;
  --glow1:#3a3f4c;--glow2:#1c1f27;--hdr:#101216}
@@ -324,16 +327,16 @@ const PN={};Object.entries(PORTRAITS).forEach(([k,v])=>PN[nrm(k)]=v);
 const canon=l=>{const t=String(l||'').trim();if(!t)return t;const n=nrm(t);const full=LEGENDS.find(x=>nrm(x)===n);if(full)return full;const byC=LEGENDS.filter(x=>nrm(champ(x))===nrm(champ(t)));if(byC.length===1&&(!t.includes(' - ')||nrm(t.split(' - ')[1])===nrm(byC[0].split(' - ')[1])))return byC[0];return t};
 const artSlug=l=>PN[nrm(champ(canon(l)))];
 const artImg=(l,cls='bg')=>{const f=artSlug(l);return f?`<span class="${cls}" aria-hidden="true"><img src="art/${f}.jpg" alt="" loading="lazy" style="object-position:50% 18%"></span>`:''};
-const CHANGELOG=[{t:'2026-12-21T11:49:00Z',lines:['Added player profiles (very work in progress!)','Added an option to click on a player name anywhere on the site to directly go to that player\'s profile']}];
+const CHANGELOG=[{t:'2026-12-21T12:43:00Z',lines:['Fixed the colors on the profile tab (shoutoutcik Maniek)','Added season filtering to player profiles']},{t:'2026-12-21T11:49:00Z',lines:['Added player profiles (very work in progress!)','Added an option to click on a player name anywhere on the site to directly go to that player\'s profile']}];
 const nk=n=>`<span class="nk" data-pnick="${esc(n)}" role="link" tabindex="0">${esc(n)}</span>`;
 const lgCell=l=>l?`<span class="lg">${pic(l)}<span>${esc(l)}</span></span>`:'–';
 const pic=l=>{const c=champ(l),t=String(l||'').split(' - ')[1]||'',f=PN[nrm(c)];const tag=DUP[c]>1&&t?`<i>${esc(t[0])}</i>`:'';
  return `<span class="pf" role="img" tabindex="0" title="${esc(l)}" aria-label="${esc(l)}" data-name="${esc(l)}">${f?`<img src="portraits/${f}.png" alt="" loading="lazy" width="40" height="40">`:`<b>${esc(c.replace(/[^A-Za-z]/g,'').slice(0,2)||'?')}</b>`}${tag}</span>`};
 
-let PUBLIC_BUILD='2026-12-21T11:49:25Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
+let PUBLIC_BUILD='2026-12-21T12:43:21Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
 async function loadLastPush(){try{const r=await fetch('https://api.github.com/repos/'+PUB_REPO+'/commits/main',{headers:{Accept:'application/vnd.github+json'}});if(r.ok){const j=await r.json();lastPush=j.commit?.committer?.date||null}}catch{}if(!lastPush)lastPush=PUBLIC_BUILD;if(st.page==='home')render()}
 const fmtStamp=iso=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:'long',timeStyle:'short'}).format(new Date(iso))}catch{return iso}};
-let db=null,events=[],mode='connecting',st={view:'events',draft:null,open:null,period:'all',etype:'all',season:'Radiance',loc:'all',ls:{k:'plays',d:-1},mxMin:3,pq:'',pf:'',pfq:'',pft:'legends',xt:[],xl:[],page:'season'};
+let db=null,events=[],mode='connecting',st={view:'events',draft:null,open:null,period:'all',etype:'all',season:'Radiance',loc:'all',ls:{k:'plays',d:-1},mxMin:3,pq:'',pf:'',pfq:'',pft:'legends',pfs:'all',xt:[],xl:[],page:'season'};
 const TYPES=['Nexus Night','Skirmish','Other'];
 // organiser or store name found in an event's name -> location it's logged under
 const LOC_ALIAS={'gamers ranch':'Centrum MTG','centrum mtg':'Centrum MTG'};
@@ -455,7 +458,7 @@ function render(){
  profTheme();
  if(st.page==='profile'){m.innerHTML=profileHTML();return}
  if(st.page==='changelog'){m.innerHTML=`<div class="homeempty" style="place-content:start;text-align:left;max-width:640px;margin:0 auto"><div><button class="ghost" style="border:1px solid var(--line);padding:8px 16px" data-page="home">← Home</button></div><h2 style="justify-content:flex-start;margin-top:22px">Changelog</h2>${CHANGELOG.map(c=>`<div class="clog"><div class="cltime">${esc(fmtStamp(c.t))}</div>${c.lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`).join('')}</div>`;return}
- if(st.page==='home'){m.innerHTML=`<div class="homeempty"><p class="homenote">Hej! Jeśli chcesz mi pomóc w uzupełnianiu info i danych (byłeś na Nexus Night który jest na stronie i pamiętasz legendy swoich znajomych albo twoją, daj mi znać na discordzie.<br><span class="dc" style="margin-top:10px"><svg viewBox="0 0 24 24" aria-label="Discord"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>rainfour</span></p><div class="row" style="justify-content:center;margin:0 0 26px"><button class="ghost" style="border:1px solid var(--line);padding:10px 22px" data-page="changelog">Changelog</button></div>${lastPush?`<p class="stamp"><span>${PUBLIC_BUILD?'Last updated':'Public site last updated'}</span> ${esc(fmtStamp(lastPush))}</p>`:''}</div>`;return}
+ if(st.page==='home'){m.innerHTML=`<div class="homeempty"><p class="homenote">Hej! Jeśli chcesz mi pomóc w uzupełnianiu info i danych (byłeś na Nexus Night który jest na stronie i pamiętasz legendy swoich znajomych albo twoją, daj mi znać na discordzie).<br><span class="dc" style="margin-top:10px"><svg viewBox="0 0 24 24" aria-label="Discord"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>rainfour</span></p><div class="row" style="justify-content:center;margin:0 0 26px"><button class="ghost" style="border:1px solid var(--line);padding:10px 22px" data-page="changelog">Changelog</button></div>${lastPush?`<p class="stamp"><span>${PUBLIC_BUILD?'Last updated':'Public site last updated'}</span> ${esc(fmtStamp(lastPush))}</p>`:''}</div>`;return}
  if(st.view==='events')m.innerHTML=st.draft?editorHTML():st.open?eventHTML():listHTML();
  else if(st.view==='meta')m.innerHTML=metaHTML();
  else if(st.view==='players')m.innerHTML=playersHTML();
@@ -599,14 +602,13 @@ function paintTheme(a,b){const r=document.documentElement.style,h=DOMH[a],k=DOMH
  THEME_VARS.forEach(x=>r.setProperty(x,v[x]))}
 function clearTheme(){const r=document.documentElement.style;THEME_VARS.forEach(k=>r.removeProperty(k))}
 function profTheme(){
- if(st.page!=='profile'||!st.pf){clearTheme();return}
- const A=analyse(allSorted()),P=A.P[st.pf];const fav=P&&Object.entries(P.legends).sort((a,b)=>b[1]-a[1])[0]?.[0];
- const d=domsOf(fav);if(!d){clearTheme();return}paintTheme(d[0],d[1])}
+ clearTheme();if(st.page==='profile')document.documentElement.dataset.season=st.pfs==='all'?'Lifetime':st.pfs}
 
 /* ---------- profile ---------- */
 function pfStats(nick){
- const evs=allSorted().filter(e=>(e.players||[]).some(p=>p.nick===nick));
- const A=analyse(allSorted()),P=A.P[nick]||{events:0,pts:0,w:0,l:0,d:0,gw:0,gl:0,wins:0,legends:{},vs:{},seq:[]};
+ const pool=allSorted().filter(e=>st.pfs==='all'||seasonOf(e)===st.pfs);
+ const evs=pool.filter(e=>(e.players||[]).some(p=>p.nick===nick));
+ const A=analyse(pool),P=A.P[nick]||{events:0,pts:0,w:0,l:0,d:0,gw:0,gl:0,wins:0,legends:{},vs:{},seq:[]};
  const hist=[],LG={},VL={};let tops=0,best=null;
  evs.forEach(ev=>{
   const rows=standings(ev),i=rows.findIndex(r=>r.nick===nick),r=rows[i],map={};(ev.players||[]).forEach(p=>{map[p.nick]=canon(p.legend)||''});
@@ -632,7 +634,8 @@ function profileHTML(){
  const sug=q?nicks.filter(n=>n.toLowerCase().includes(q)).slice(0,10):[];
  const head=`<h2>Player profile</h2><div class="filt"><label style="flex:1;min-width:240px">Search a player<input id="pfq" value="${esc(st.pfq)}" placeholder="Start typing a nickname" autocomplete="off"></label></div>
  <div class="chips" id="pfsug" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px">${sug.map(n=>`<button class="chip" data-pf="${esc(n)}"${n===st.pf?' aria-pressed="true"':''}>${esc(n)}</button>`).join('')}</div>`;
- if(!st.pf||!nicks.includes(st.pf))return head+`<p class="empty">${nicks.length?'Pick a player to see their stats.':'No events yet.'}</p>`;
+ const ssel=`<div class="rtabs" role="tablist" style="margin:18px 0 0">${[['all','Lifetime'],...SEASONS.map(x=>[x.n,x.n])].map(([k,t])=>`<button role="tab" class="rtab" data-pfs="${esc(k)}" aria-selected="${st.pfs===k}">${esc(t)}</button>`).join('')}</div>`;
+ if(!st.pf||!nicks.includes(st.pf))return head+ssel+`<p class="empty">${nicks.length?'Pick a player to see their stats.':'No events yet.'}</p>`;
  const d=pfStats(st.pf),P=d.P,n=P.w+P.l+P.d,r=wr(P);
  const fav=Object.entries(P.legends).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';
  const bestL=[...d.LG].filter(x=>x.w+x.l+x.d>=3).sort((a,b)=>wr(b)-wr(a)||(b.w+b.l+b.d)-(a.w+a.l+a.d))[0];
@@ -640,7 +643,7 @@ function profileHTML(){
  const rec=x=>`${x.w}-${x.l}-${x.d}`,pc=x=>{const v=wr(x);return v==null?'–':Math.round(v*100)+'%'};
  const kpi=(v,l)=>`<div class="kpi" style="min-height:104px;padding:18px"><div class="v" style="font-size:clamp(24px,2.6vw,30px);white-space:nowrap">${v}</div><div class="s">${l}</div></div>`;
  const place=h=>h.tc==='Champion'||h.place===1&&h.total>1?'1st':h.place+'/'+h.total;
- return head+`<h2 style="margin-top:28px">${esc(st.pf)}</h2>
+ return head+ssel+`<h2 style="margin-top:28px">${esc(st.pf)}</h2>${d.evs.length?'':`<p class="empty">No events played${st.pfs==='all'?'':' in '+esc(st.pfs)} yet.</p>`}
  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:14px 0 8px">
   ${kpi(P.events,'events played')}${kpi(rec(P),'W-L-D')}${kpi(pc(P),'win rate')}${kpi(P.wins,'event wins')}${kpi(d.tops,'top-quarter finishes')}${kpi(P.gw+'-'+P.gl,'games won-lost')}
  </div>
@@ -669,6 +672,7 @@ document.addEventListener('click',async ev=>{
  if(b.dataset.page){st.page=b.dataset.page;closeDD();seasonTabs();render();return}
  if(b.dataset.season){st.page='season';closeDD();st.season=b.dataset.season;if(!st.draft){st.open=null}seasonTabs();heroArt();render();return}
  if(b.dataset.xt!==undefined||b.dataset.xl!==undefined){const k=b.dataset.xt!==undefined?'xt':'xl',v=b.dataset[k];st[k]=st[k].includes(v)?st[k].filter(x=>x!==v):[...st[k],v];render();document.querySelector(`[data-${k}="${CSS.escape(v)}"]`)?.focus();return}
+ if(b.dataset.pfs){st.pfs=b.dataset.pfs;profTheme();render();return}
  if(b.dataset.pft){st.pft=b.dataset.pft;render();document.querySelector(`[data-pft="${b.dataset.pft}"]`)?.focus();return}
  if(b.dataset.pf!==undefined){st.pf=b.dataset.pf;st.pfq=b.dataset.pf;render();scrollTo({top:0});return}
  if(b.id==='lmore'){st.allL=!st.allL;render();return}
