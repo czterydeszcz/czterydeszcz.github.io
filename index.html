@@ -217,7 +217,7 @@ tr.top1{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 10%,trans
 .mx td{background:var(--zone)}
 .mx th.corner{font-weight:400;color:var(--mut);font-size:11px;line-height:1.2;font-style:italic}
 .mx td small{display:block;color:var(--mut);font-size:11px}
-.pf{position:relative;display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;overflow:visible;background:var(--rift2);color:#fff;vertical-align:middle;cursor:help;box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 60%,transparent)}
+.pf{position:relative;display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;overflow:visible;background:var(--rift2);color:#fff;vertical-align:middle;cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 60%,transparent)}
 .pf img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 .pf b{font:600 17px var(--disp)}
 .pf i{position:absolute;right:-4px;bottom:-4px;background:var(--acc);color:#fff;font:600 10px/1 Jost,sans-serif;font-style:normal;padding:2px 4px;border-radius:99px}
@@ -277,7 +277,10 @@ label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);cursor:point
 .lgb tr.excl td{opacity:.5}.exbadge{font-size:.7em;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);border:1px solid var(--line);border-radius:3px;padding:1px 6px;margin-left:6px;opacity:1}
 @media(max-width:600px){nav button{font-size:16px;padding:12px 10px 16px}.headline{font-size:24px}}
 .pftab td.n,.pftab th.n{text-align:end;white-space:nowrap}.pftab .muted{color:var(--mut)}
+@media(max-width:600px){.lgm td,.lgm th{padding-inline:5px;font-size:13px}.lgm .pf{width:22px;height:22px}.lgm .hl{gap:5px}}
 .pftab .hl{display:inline-flex;gap:8px;align-items:center}@media(max-width:600px){.pftab.hist .hn,.pftab.hist th:nth-child(5),.pftab.hist td:nth-child(5){display:none}.pftab.hist td,.pftab.hist th{padding-inline:6px}}
+.dmi{display:inline-flex;gap:6px;vertical-align:middle}.dmi svg{width:20px;height:20px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card .dt.lgt{font-size:15px}.card.lgo .nm{margin:6px 0 8px}
 .nk{cursor:pointer;border-bottom:1px dotted transparent;transition:border-color .15s}.nk:hover,.nk:focus-visible{border-bottom-color:currentColor;outline:0}
 .clog{margin:18px 0 0;padding:18px 22px;border:1px solid var(--line);border-left:2px solid var(--gold);border-radius:4px;background:var(--card)}.clog p{margin:0 0 8px;font-family:var(--disp);font-size:17px;line-height:1.6}.clog p:last-child{margin-bottom:0}.clog .cltime{font-size:13px;color:var(--mut);margin-bottom:10px;letter-spacing:.02em}
 #new,#new2,#edit,#del,#save,#cancel{display:none!important}
@@ -294,6 +297,7 @@ label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);cursor:point
     <div class="ddm" id="seasons" role="menu" hidden></div>
    </div>
    <button class="tb" data-page="profile">Profile</button>
+   <button class="tb" data-page="legends">Legends</button>
   </div>
   <nav id="nav" hidden>
    <button data-v="events" aria-current="true">Events</button>
@@ -327,16 +331,16 @@ const PN={};Object.entries(PORTRAITS).forEach(([k,v])=>PN[nrm(k)]=v);
 const canon=l=>{const t=String(l||'').trim();if(!t)return t;const n=nrm(t);const full=LEGENDS.find(x=>nrm(x)===n);if(full)return full;const byC=LEGENDS.filter(x=>nrm(champ(x))===nrm(champ(t)));if(byC.length===1&&(!t.includes(' - ')||nrm(t.split(' - ')[1])===nrm(byC[0].split(' - ')[1])))return byC[0];return t};
 const artSlug=l=>PN[nrm(champ(canon(l)))];
 const artImg=(l,cls='bg')=>{const f=artSlug(l);return f?`<span class="${cls}" aria-hidden="true"><img src="art/${f}.jpg" alt="" loading="lazy" style="object-position:50% 18%"></span>`:''};
-const CHANGELOG=[{t:'2026-12-21T12:43:00Z',lines:['Fixed the colors on the profile tab (shoutoutcik Maniek)','Added season filtering to player profiles']},{t:'2026-12-21T11:49:00Z',lines:['Added player profiles (very work in progress!)','Added an option to click on a player name anywhere on the site to directly go to that player\'s profile']}];
+const CHANGELOG=[{t:'2026-12-22T03:27:00Z',lines:['Added a legends profile tab']},{t:'2026-12-21T12:43:00Z',lines:['Fixed the colors on the profile tab (shoutoutcik Maniek)','Added season filtering to player profiles']},{t:'2026-12-21T11:49:00Z',lines:['Added player profiles (very work in progress!)','Added an option to click on a player name anywhere on the site to directly go to that player\'s profile']}];
 const nk=n=>`<span class="nk" data-pnick="${esc(n)}" role="link" tabindex="0">${esc(n)}</span>`;
 const lgCell=l=>l?`<span class="lg">${pic(l)}<span>${esc(l)}</span></span>`:'–';
 const pic=l=>{const c=champ(l),t=String(l||'').split(' - ')[1]||'',f=PN[nrm(c)];const tag=DUP[c]>1&&t?`<i>${esc(t[0])}</i>`:'';
  return `<span class="pf" role="img" tabindex="0" title="${esc(l)}" aria-label="${esc(l)}" data-name="${esc(l)}">${f?`<img src="portraits/${f}.png" alt="" loading="lazy" width="40" height="40">`:`<b>${esc(c.replace(/[^A-Za-z]/g,'').slice(0,2)||'?')}</b>`}${tag}</span>`};
 
-let PUBLIC_BUILD='2026-12-22T03:07:44Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
+let PUBLIC_BUILD='2026-12-22T03:27:36Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
 async function loadLastPush(){try{const r=await fetch('https://api.github.com/repos/'+PUB_REPO+'/commits/main',{headers:{Accept:'application/vnd.github+json'}});if(r.ok){const j=await r.json();lastPush=j.commit?.committer?.date||null}}catch{}if(!lastPush)lastPush=PUBLIC_BUILD;if(st.page==='home')render()}
 const fmtStamp=iso=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:'long',timeStyle:'short'}).format(new Date(iso))}catch{return iso}};
-let db=null,events=[],mode='connecting',st={view:'events',draft:null,open:null,period:'all',etype:'all',season:'Radiance',loc:'all',ls:{k:'plays',d:-1},mxMin:3,pq:'',pf:'',pfq:'',pft:'legends',pfs:'all',xt:[],xl:[],page:'season'};
+let db=null,events=[],mode='connecting',st={view:'events',draft:null,open:null,period:'all',etype:'all',season:'Radiance',loc:'all',ls:{k:'plays',d:-1},mxMin:3,pq:'',pf:'',pfq:'',pft:'legends',pfs:'all',lg:'',lgt:'matches',lgback:'',xt:[],xl:[],page:'season'};
 const TYPES=['Nexus Night','Skirmish','Other'];
 // organiser or store name found in an event's name -> location it's logged under
 const LOC_ALIAS={'gamers ranch':'Centrum MTG','centrum mtg':'Centrum MTG'};
@@ -441,7 +445,7 @@ function refresh(){
 }
 function closeDD(){$('seasons').hidden=true;$('sbtn').setAttribute('aria-expanded','false')}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.dd'))closeDD()});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-pnick],[data-goev]')){e.preventDefault();e.target.click();return}
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-pnick],[data-goev],.pf')){e.preventDefault();e.target.click();return}
  if(e.key==='Escape'&&!$('seasons').hidden){closeDD();$('sbtn').focus()}});
 function seasonTabs(){document.documentElement.dataset.season=(st.page==='home'||st.page==='changelog'?'Home':st.season);const n=c=>events.filter(e=>seasonOf(e)===c).length;$('scur').textContent=st.page==='season'?st.season:'';document.querySelectorAll('.tb[data-page]').forEach(b=>b.setAttribute('aria-current',st.page===b.dataset.page));$('sbtn').setAttribute('aria-current',st.page==='season');$('nav').hidden=st.page!=='season';$('seasons').innerHTML=SEASONS.map(x=>`<button role="menuitem" class="season" data-season="${x.n}" aria-selected="${st.page==='season'&&st.season===x.n}"><b>${x.n}</b><small>${x.s} · ${n(x.n)} event${n(x.n)===1?'':'s'}</small></button>`).join('')}
 function heroArt(){seasonTabs();
@@ -458,6 +462,8 @@ function render(){
  const m=$('main');
  profTheme();
  if(st.page==='profile'){m.innerHTML=profileHTML();return}
+ if(st.page==='legend'){m.innerHTML=legendHTML();return}
+ if(st.page==='legends'){m.innerHTML=legendsHTML();return}
  if(st.page==='changelog'){m.innerHTML=`<div class="homeempty" style="place-content:start;text-align:left;max-width:640px;margin:0 auto"><div><button class="ghost" style="border:1px solid var(--line);padding:8px 16px" data-page="home">← Home</button></div><h2 style="justify-content:flex-start;margin-top:22px">Changelog</h2>${CHANGELOG.map(c=>`<div class="clog"><div class="cltime">${esc(fmtStamp(c.t))}</div>${c.lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`).join('')}</div>`;return}
  if(st.page==='home'){m.innerHTML=`<div class="homeempty"><p class="homenote">Hej! Jeśli chcesz mi pomóc w uzupełnianiu info i danych (byłeś na Nexus Night który jest na stronie i pamiętasz legendy swoich znajomych albo twoją, daj mi znać na discordzie).<br><span class="dc" style="margin-top:10px"><svg viewBox="0 0 24 24" aria-label="Discord"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>rainfour</span></p><div class="row" style="justify-content:center;margin:0 0 26px"><button class="ghost" style="border:1px solid var(--line);padding:10px 22px" data-page="changelog">Changelog</button></div>${lastPush?`<p class="stamp"><span>${PUBLIC_BUILD?'Last updated':'Public site last updated'}</span> ${esc(fmtStamp(lastPush))}</p>`:''}</div>`;return}
  if(st.view==='events')m.innerHTML=st.draft?editorHTML():st.open?eventHTML():listHTML();
@@ -603,7 +609,7 @@ function paintTheme(a,b){const r=document.documentElement.style,h=DOMH[a],k=DOMH
  THEME_VARS.forEach(x=>r.setProperty(x,v[x]))}
 function clearTheme(){const r=document.documentElement.style;THEME_VARS.forEach(k=>r.removeProperty(k))}
 function profTheme(){
- clearTheme();if(st.page==='profile')document.documentElement.dataset.season=st.pfs==='all'?'Lifetime':st.pfs}
+ clearTheme();if(st.page==='legends')document.documentElement.dataset.season='Lifetime';else if(st.page==='profile'||st.page==='legend')document.documentElement.dataset.season=st.pfs==='all'?'Lifetime':st.pfs}
 
 /* ---------- profile ---------- */
 function pfStats(nick){
@@ -648,9 +654,69 @@ function profileHTML(){
  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:14px 0 8px">
   ${kpi(P.events,'events played')}${kpi(rec(P),'W-L-D')}${kpi(pc(P),'win rate')}${kpi(P.wins,'event wins')}${kpi(d.tops,'top-quarter finishes')}${kpi(P.gw+'-'+P.gl,'games won-lost')}
  </div>
- <div style="display:flex;flex-wrap:wrap;gap:10px 36px;margin:14px 0 4px;align-items:center"><div class="note" style="display:flex;gap:10px;align-items:center;margin:0"><span>Favourite legend</span>${fav?lgCell(fav):'–'}${domsOf(fav)?`<b style="color:var(--gold);font-weight:500">${domsOf(fav).join(' · ')}</b>`:''}</div>${bestL?`<div class="note" style="display:flex;gap:10px;align-items:center;margin:0"><span>Best legend (3+ matches)</span>${lgCell(bestL.name)}<b>${pc(bestL)}</b></div>`:''}</div>
+ <div style="display:flex;flex-wrap:wrap;gap:10px 36px;margin:14px 0 4px;align-items:center"><div class="note" style="display:flex;gap:10px;align-items:center;margin:0"><span>Favourite legend</span>${fav?lgCell(fav):'–'}${domIcons(fav)}</div>${bestL?`<div class="note" style="display:flex;gap:10px;align-items:center;margin:0"><span>Best legend (3+ matches)</span>${lgCell(bestL.name)}<b>${pc(bestL)}</b></div>`:''}</div>
  <div class="rtabs" role="tablist" style="margin:26px 0 16px">${[['legends','Legends played'],['against','Against legends'],['opps','Opponents'],['history','Event history']].map(([k,t])=>`<button role="tab" class="rtab" data-pft="${k}" aria-selected="${st.pft===k}">${t}</button>`).join('')}</div>
  ${st.pft==='against'?`${d.VL.length?`<div class="tbl"><table class="pftab"><thead><tr><th>Opponent legend</th><th class="n">Matches</th><th class="n">W-L-D</th><th class="n">Win rate</th></tr></thead><tbody>${[...d.VL].sort((a,b)=>(b.w+b.l+b.d)-(a.w+a.l+a.d)).slice(0,10).map(x=>`<tr><td>${lgCell(x.name)}</td><td class="n">${x.w+x.l+x.d}</td><td class="n">${rec(x)}</td><td class="n"><b>${pc(x)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No opponent legends known yet.</p>'}`:st.pft==='opps'?`${opps.length?`<div class="tbl"><table class="pftab"><thead><tr><th>Opponent</th><th class="n">Matches</th><th class="n">W-L-D</th></tr></thead><tbody>${opps.slice(0,10).map(x=>`<tr><td><button class="ghost" data-pf="${esc(x.nick)}" style="padding:0;min-height:0;font-weight:600">${esc(x.nick)}</button></td><td class="n">${x.n}</td><td class="n">${rec(x)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No matches yet.</p>'}`:st.pft==='history'?`<div class="tbl"><table class="pftab hist"><thead><tr><th>Date</th><th>Event</th><th class="n">Place</th><th class="n">Points</th><th class="n">W-L-D</th><th>Legend</th></tr></thead><tbody>${d.hist.map(h=>`<tr><td style="white-space:nowrap">${esc(shortD(h.ev.date))}</td><td><span class="nk" data-goev="${esc(h.ev.id)}" role="link" tabindex="0">${esc(h.ev.name||'Untitled event')}</span>${h.tc?` <small class="muted">· ${esc(h.tc)}</small>`:''}</td><td class="n"><b>${place(h)}</b></td><td class="n">${h.r.pts}</td><td class="n">${h.r.w}-${h.r.l}-${h.r.d}</td><td>${h.legend?`<span class="hl">${pic(h.legend)}<span class="hn">${esc(h.legend)}</span></span>`:'–'}</td></tr>`).join('')}</tbody></table></div>`:`${d.LG.length?`<div class="tbl"><table class="pftab"><thead><tr><th>Legend</th><th class="n">Matches</th><th class="n">W-L-D</th><th class="n">Win rate</th></tr></thead><tbody>${[...d.LG].sort((a,b)=>(b.w+b.l+b.d)-(a.w+a.l+a.d)).map(x=>`<tr><td>${lgCell(x.name)}</td><td class="n">${x.w+x.l+x.d}</td><td class="n">${rec(x)}</td><td class="n"><b>${pc(x)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No legends filled in for this player yet.</p>'}`}`;
+}
+
+/* ---------- legends index ---------- */
+const DOMI={Fury:['#e5584f','<path d="M12 2.5c.8 3.6 5 5.6 5 10.5a5 5 0 0 1-10 0c0-1.8.8-3 2-4 0 2 .8 3 2 3 .4-3.4-.4-6 1-9.5z"/>'],
+Calm:['#5fbf8a','<path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15zM5 19l8-8"/>'],
+Mind:['#5aa7e8','<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],
+Body:['#e8963a','<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>'],
+Chaos:['#a56be0','<path d="M12 12c0-2 3-2 3 0s-3 5-6 3-1-8 4-8 9 6 6 10"/>'],
+Order:['#e6c455','<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="2.6"/>']};
+const domIcons=l=>{const d=domsOf(l);return d?`<span class="dmi">${d.map(x=>{const i=DOMI[x];return i?`<svg viewBox="0 0 24 24" role="img" aria-label="${x}" style="stroke:${i[0]}"><title>${x}</title>${i[1]}</svg>`:''}).join('')}</span>`:''};
+const LSETS=[['Proving Grounds',["Annie - Dark Child","Master Yi - Wuju Bladesman","Lux - Lady of Luminosity","Garen - Might of Demacia"]],
+['Origins',["Kai'Sa - Daughter of the Void","Volibear - Relentless Storm","Jinx - Loose Cannon","Darius - Hand of Noxus","Ahri - Nine-Tailed Fox","Lee Sin - Blind Monk","Yasuo - Unforgiven","Leona - Radiant Dawn","Teemo - Swift Scout","Viktor - Herald of the Arcane","Miss Fortune - Bounty Hunter","Sett - The Boss"]],
+['Spiritforged',["Rumble - Mechanized Menace","Lucian - Purifier","Draven - Glorious Executioner","Rek'Sai - Void Burrower","Ornn - Fire Below the Mountain","Jax - Grandmaster at Arms","Irelia - Blade Dancer","Azir - Emperor of the Sands","Ezreal - Prodigal Explorer","Renata Glasc - Chem-Baroness","Sivir - Battle Mistress","Fiora - Grand Duelist"]],
+['Unleashed',["Jhin - Virtuoso","Rengar - Pridestalker","Pyke - Bloodharbor Ripper","Vi - Piltover Enforcer","Lillia - Bashful Bloom","Master Yi - Wuju Master","Vex - Gloomist","Ivern - Green Father","Diana - Scorn of the Moon","LeBlanc - Deceiver","Kha'Zix - Voidreaver","Poppy - Keeper of the Hammer"]],
+['Vendetta',["Akali - Rogue Assassin","Renekton - Butcher of the Sands","Zed - Master of Shadows","Nasus - Curator of the Sands","Shen - Eye of Twilight","Jayce - Defender of Tomorrow","Mel - Soul's Reflection","Ambessa - Matriarch of War","Kennen - Heart of the Tempest"]],
+['Radiance',["Ekko - Boy Who Shattered Time","Ziggs - Hexplosives Expert","Mordekaiser - Iron Revenant","Orianna - Lady of Clockwork","K'Sante - Pride of Nazumah","Riven - The Exile","Seraphine - Starry-Eyed Songstress","Evelynn - Agony's Embrace","Jarvan IV - Exemplar of Demacia"]]];
+function legendsHTML(){
+ const A=analyse(allSorted()),known=new Set(LSETS.flatMap(x=>x[1]));
+ const extra=Object.keys(A.L).filter(n=>!known.has(n)).sort();
+ const sets=extra.length?[...LSETS,['Other',extra]]:LSETS;
+ const card=l=>{const sp=artSlug(l);return `<button class="card${sp?'':' noart'} lgo" data-lgo="${esc(l)}">${sp?`<span class="splash" aria-hidden="true"><img src="art/${sp}.jpg" alt="" loading="lazy"></span>`:''}<span><span class="dt lgt">${esc(String(l).split(' - ')[1]||'')}</span><span class="nm">${esc(champ(l))}</span><span class="mt">${domIcons(l)}</span></span></button>`};
+ return `<h2>Legends</h2><p class="note">Sorted by set release. Click a legend to see its stats and matches.</p>`+sets.map(([t,ls])=>`<div class="sechead" style="margin:32px 0 14px"><h2 style="font-size:20px">${esc(t)}</h2></div><div class="cards" style="margin-top:0">${ls.map(card).join('')}</div>`).join('');
+}
+
+/* ---------- legend page ---------- */
+function legendHTML(){
+ const L=st.lg;
+ const pool=allSorted().filter(e=>st.pfs==='all'||seasonOf(e)===st.pfs);
+ const A=analyse(pool),S=A.L[L]||{name:L,plays:0,w:0,l:0,d:0,wins:0,tops:0};
+ const PL={},rows=[];
+ pool.forEach(ev=>{
+  const map={};(ev.players||[]).forEach(p=>{map[p.nick]=canon(p.legend)||''});
+  (ev.players||[]).forEach(p=>{if(map[p.nick]===L)(PL[p.nick]??={nick:p.nick,events:0,w:0,l:0,d:0}).events++});
+  (ev.matches||[]).forEach(m=>{
+   if(!m.b||m.ga==null||m.gb==null)return;
+   const la=map[m.a],lb=map[m.b];if(la!==L&&lb!==L)return;
+   const flip=la!==L,me=flip?m.b:m.a,opp=flip?m.a:m.b,g1=flip?m.gb:m.ga,g2=flip?m.ga:m.gb,mir=la===lb;
+   const res=g1>g2?'w':g1<g2?'l':'d';
+   if(!mir){PL[me][res]++}
+   rows.push({ev,r:m.r||0,tc:m.tc||'',me,opp,ol:map[opp]||'',g1,g2,res,mir});
+  });
+ });
+ rows.sort((a,b)=>(b.ev.date||'').localeCompare(a.ev.date||'')||b.r-a.r);
+ const plist=Object.values(PL).sort((a,b)=>b.events-a.events||(b.w+b.l+b.d)-(a.w+a.l+a.d)||a.nick.localeCompare(b.nick));
+ const vs=Object.entries(A.MX[L]||{}).map(([k,v])=>({name:k,...v,n:v.w+v.l+v.d})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
+ const rec=x=>`${x.w}-${x.l}-${x.d}`,pc=x=>{const v=wr(x);return v==null?'–':Math.round(v*100)+'%'};
+ const kpi=(v,l)=>`<div class="kpi" style="min-height:104px;padding:18px"><div class="v" style="font-size:clamp(24px,2.6vw,30px);white-space:nowrap">${v}</div><div class="s">${l}</div></div>`;
+ const ssel=`<div class="rtabs" role="tablist" style="margin:18px 0 0">${[['all','Lifetime'],...SEASONS.map(x=>[x.n,x.n])].map(([k,t])=>`<button role="tab" class="rtab" data-pfs="${esc(k)}" aria-selected="${st.pfs===k}">${esc(t)}</button>`).join('')}</div>`;
+ if(!L)return `<h2>Legend</h2><p class="empty">Click a legend portrait anywhere to see its page.</p>`;
+ const doms=domsOf(L);
+ const head=`<div style="margin-bottom:6px"><button class="ghost" style="border:1px solid var(--line);padding:8px 16px" data-page="${st.lgback||'season'}">← ${st.lgback?'Legends':'Back'}</button></div>${ssel}
+ <h2 style="margin-top:28px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="display:inline-flex;gap:12px;align-items:center">${pic(L)}<span>${esc(L)}</span></span>${domIcons(L)}</h2>`;
+ if(!S.plays)return head+`<p class="empty">No logged entries with this legend${st.pfs==='all'?'':' in '+esc(st.pfs)} yet.</p>`;
+ const tabs=`<div class="rtabs" role="tablist" style="margin:26px 0 16px">${[['matches','Matches'],['players','Players'],['against','Against legends']].map(([k,t])=>`<button role="tab" class="rtab" data-lgt="${k}" aria-selected="${st.lgt===k}">${t}</button>`).join('')}</div>`;
+ const body=st.lgt==='players'?`<div class="tbl"><table class="pftab"><thead><tr><th>Player</th><th class="n">Events</th><th class="n">W-L-D</th><th class="n">Win rate</th></tr></thead><tbody>${plist.map(x=>`<tr><td>${nk(x.nick)}</td><td class="n">${x.events}</td><td class="n">${rec(x)}</td><td class="n"><b>${pc(x)}</b></td></tr>`).join('')}</tbody></table></div>`
+ :st.lgt==='against'?(vs.length?`<div class="tbl"><table class="pftab"><thead><tr><th>Opponent legend</th><th class="n">Matches</th><th class="n">W-L-D</th><th class="n">Win rate</th></tr></thead><tbody>${vs.map(x=>`<tr><td>${lgCell(x.name)}</td><td class="n">${x.n}</td><td class="n">${rec(x)}</td><td class="n"><b>${pc(x)}</b></td></tr>`).join('')}</tbody></table></div><p class="note">Only matches where both legends are logged.</p>`:'<p class="empty">No matches against known legends yet.</p>')
+ :(rows.length?`<div class="tbl"><table class="pftab lgm"><thead><tr><th>Date</th><th>Event</th><th>Player</th><th class="n">Score</th><th>Opponent</th></tr></thead><tbody>${rows.map(x=>`<tr><td style="white-space:nowrap">${esc(shortD(x.ev.date))}</td><td><span class="nk" data-goev="${esc(x.ev.id)}" role="link" tabindex="0">${esc(x.ev.name||'Untitled event')}</span> <small class="muted">· ${esc(x.tc||'R'+x.r)}</small></td><td>${nk(x.me)}</td><td class="n"><b style="color:${x.mir?'var(--mut)':x.res==='w'?'var(--win)':x.res==='l'?'var(--loss)':'var(--mut)'}">${x.g1}-${x.g2}</b>${x.mir?' <small class="muted">mirror</small>':''}</td><td><span class="hl">${x.ol?pic(x.ol):''}${nk(x.opp)}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No scored matches with this legend yet.</p>');
+ return head+`<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:14px 0 8px">
+  ${kpi(S.plays,'entries')}${kpi(pct(S.plays,A.entries),'of the field')}${kpi(rec(S),'W-L-D')}${kpi(pc(S),'win rate')}${kpi(S.wins,'event wins')}${kpi(S.tops,'top-quarter finishes')}${kpi(plist.length,'players')}
+ </div><p class="note">W-L-D and win rate leave out mirror matches.</p>`+tabs+body;
 }
 
 function dataHTML(){
@@ -674,6 +740,8 @@ document.addEventListener('click',async ev=>{
  if(b.dataset.season){st.page='season';closeDD();st.season=b.dataset.season;if(!st.draft){st.open=null}seasonTabs();heroArt();render();return}
  if(b.dataset.xt!==undefined||b.dataset.xl!==undefined){const k=b.dataset.xt!==undefined?'xt':'xl',v=b.dataset[k];st[k]=st[k].includes(v)?st[k].filter(x=>x!==v):[...st[k],v];render();document.querySelector(`[data-${k}="${CSS.escape(v)}"]`)?.focus();return}
  if(b.dataset.pfs){st.pfs=b.dataset.pfs;profTheme();render();return}
+ if(b.dataset.lgo){st.page='legend';st.lgback='legends';st.lg=b.dataset.lgo;st.pfs='all';closeDD();seasonTabs();render();scrollTo({top:0});return}
+ if(b.dataset.lgt){st.lgt=b.dataset.lgt;render();document.querySelector(`[data-lgt="${b.dataset.lgt}"]`)?.focus();return}
  if(b.dataset.pft){st.pft=b.dataset.pft;render();document.querySelector(`[data-pft="${b.dataset.pft}"]`)?.focus();return}
  if(b.dataset.pf!==undefined){st.pf=b.dataset.pf;st.pfq=b.dataset.pf;render();scrollTo({top:0});return}
  if(b.id==='lmore'){st.allL=!st.allL;render();return}
@@ -745,7 +813,7 @@ document.addEventListener('change',ev=>{
   const h=document.querySelector('h3');if(h&&h.textContent.startsWith('Players'))h.textContent='Players ('+nicks.length+')';
  }
 });
-document.addEventListener('click',e=>{const p=e.target.closest('.pf');if(p)toast(p.dataset.name)});
+document.addEventListener('click',e=>{const p=e.target.closest('.pf');if(!p)return;if(st.draft){toast(p.dataset.name);return}e.preventDefault();st.page='legend';st.lgback='';st.lg=canon(p.dataset.name);closeDD();seasonTabs();render();scrollTo({top:0})});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').classList.remove('on')});
 
 function start(data){
