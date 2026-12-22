@@ -280,7 +280,11 @@ label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);cursor:point
 @media(max-width:600px){.lgm td,.lgm th{padding-inline:5px;font-size:13px}.lgm .pf{width:22px;height:22px}.lgm .hl{gap:5px}}
 .pftab .hl{display:inline-flex;gap:8px;align-items:center}@media(max-width:600px){.pftab.hist .hn,.pftab.hist th:nth-child(5),.pftab.hist td:nth-child(5){display:none}.pftab.hist td,.pftab.hist th{padding-inline:6px}}
 .dmi{display:inline-flex;gap:6px;vertical-align:middle}.dmi svg{width:20px;height:20px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.card .dt.lgt{font-size:15px}.card.lgo .nm{margin:6px 0 8px}
+.card .dt.lgt{font-size:15px}.card.lgo .nm{margin:6px 0 8px}.evgs{display:grid;gap:8px}.evg{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.evg summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 16px 12px 26px;cursor:pointer;list-style:none}.evg summary::-webkit-details-marker{display:none}
+.evg summary::before{content:"▸";position:absolute;margin-inline-start:-14px;color:var(--mut)}.evg{position:relative}.evg[open]>summary{border-bottom:1px solid var(--line)}
+.evg summary:hover{background:var(--zone)}.evd{color:var(--mut);white-space:nowrap;font-size:14px}.evn{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.evr{font-variant-numeric:lining-nums;white-space:nowrap}
+.evg .tbl{border:0;padding:0 8px 4px}@media(max-width:600px){.evg summary{grid-template-columns:minmax(0,1fr) auto}.evd{grid-column:1/-1;font-size:12px}}
 .nk{cursor:pointer;border-bottom:1px dotted transparent;transition:border-color .15s}.nk:hover,.nk:focus-visible{border-bottom-color:currentColor;outline:0}
 .clog{margin:18px 0 0;padding:18px 22px;border:1px solid var(--line);border-left:2px solid var(--gold);border-radius:4px;background:var(--card)}.clog p{margin:0 0 8px;font-family:var(--disp);font-size:17px;line-height:1.6}.clog p:last-child{margin-bottom:0}.clog .cltime{font-size:13px;color:var(--mut);margin-bottom:10px;letter-spacing:.02em}
 #new,#new2,#edit,#del,#save,#cancel{display:none!important}
@@ -337,7 +341,7 @@ const lgCell=l=>l?`<span class="lg">${pic(l)}<span>${esc(l)}</span></span>`:'–
 const pic=l=>{const c=champ(l),t=String(l||'').split(' - ')[1]||'',f=PN[nrm(c)];const tag=DUP[c]>1&&t?`<i>${esc(t[0])}</i>`:'';
  return `<span class="pf" role="img" tabindex="0" title="${esc(l)}" aria-label="${esc(l)}" data-name="${esc(l)}">${f?`<img src="portraits/${f}.png" alt="" loading="lazy" width="40" height="40">`:`<b>${esc(c.replace(/[^A-Za-z]/g,'').slice(0,2)||'?')}</b>`}${tag}</span>`};
 
-let PUBLIC_BUILD='2026-12-22T03:27:36Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
+let PUBLIC_BUILD='2026-12-22T04:00:00Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
 async function loadLastPush(){try{const r=await fetch('https://api.github.com/repos/'+PUB_REPO+'/commits/main',{headers:{Accept:'application/vnd.github+json'}});if(r.ok){const j=await r.json();lastPush=j.commit?.committer?.date||null}}catch{}if(!lastPush)lastPush=PUBLIC_BUILD;if(st.page==='home')render()}
 const fmtStamp=iso=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:'long',timeStyle:'short'}).format(new Date(iso))}catch{return iso}};
 let db=null,events=[],mode='connecting',st={view:'events',draft:null,open:null,period:'all',etype:'all',season:'Radiance',loc:'all',ls:{k:'plays',d:-1},mxMin:3,pq:'',pf:'',pfq:'',pft:'legends',pfs:'all',lg:'',lgt:'matches',lgback:'',xt:[],xl:[],page:'season'};
@@ -699,7 +703,8 @@ function legendHTML(){
    rows.push({ev,r:m.r||0,tc:m.tc||'',me,opp,ol:map[opp]||'',g1,g2,res,mir});
   });
  });
- rows.sort((a,b)=>(b.ev.date||'').localeCompare(a.ev.date||'')||b.r-a.r);
+ rows.sort((a,b)=>(b.ev.date||'').localeCompare(a.ev.date||'')||String(a.ev.id).localeCompare(String(b.ev.id))||b.r-a.r);
+ const evGroups=[];rows.forEach(x=>{let g=evGroups[evGroups.length-1];if(!g||g.ev!==x.ev){g={ev:x.ev,rows:[]};evGroups.push(g)}g.rows.push(x)});
  const plist=Object.values(PL).sort((a,b)=>b.events-a.events||(b.w+b.l+b.d)-(a.w+a.l+a.d)||a.nick.localeCompare(b.nick));
  const vs=Object.entries(A.MX[L]||{}).map(([k,v])=>({name:k,...v,n:v.w+v.l+v.d})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
  const rec=x=>`${x.w}-${x.l}-${x.d}`,pc=x=>{const v=wr(x);return v==null?'–':Math.round(v*100)+'%'};
@@ -713,7 +718,7 @@ function legendHTML(){
  const tabs=`<div class="rtabs" role="tablist" style="margin:26px 0 16px">${[['matches','Matches'],['players','Players'],['against','Against legends']].map(([k,t])=>`<button role="tab" class="rtab" data-lgt="${k}" aria-selected="${st.lgt===k}">${t}</button>`).join('')}</div>`;
  const body=st.lgt==='players'?`<div class="tbl"><table class="pftab"><thead><tr><th>Player</th><th class="n">Events</th><th class="n">W-L-D</th><th class="n">Win rate</th></tr></thead><tbody>${plist.map(x=>`<tr><td>${nk(x.nick)}</td><td class="n">${x.events}</td><td class="n">${rec(x)}</td><td class="n"><b>${pc(x)}</b></td></tr>`).join('')}</tbody></table></div>`
  :st.lgt==='against'?(vs.length?`<div class="tbl"><table class="pftab"><thead><tr><th>Opponent legend</th><th class="n">Matches</th><th class="n">W-L-D</th><th class="n">Win rate</th></tr></thead><tbody>${vs.map(x=>`<tr><td>${lgCell(x.name)}</td><td class="n">${x.n}</td><td class="n">${rec(x)}</td><td class="n"><b>${pc(x)}</b></td></tr>`).join('')}</tbody></table></div><p class="note">Only matches where both legends are logged.</p>`:'<p class="empty">No matches against known legends yet.</p>')
- :(rows.length?`<div class="tbl"><table class="pftab lgm"><thead><tr><th>Date</th><th>Event</th><th>Player</th><th class="n">Score</th><th>Opponent</th></tr></thead><tbody>${rows.map(x=>`<tr><td style="white-space:nowrap">${esc(shortD(x.ev.date))}</td><td><span class="nk" data-goev="${esc(x.ev.id)}" role="link" tabindex="0">${esc(x.ev.name||'Untitled event')}</span> <small class="muted">· ${esc(x.tc||'R'+x.r)}</small></td><td>${nk(x.me)}</td><td class="n"><b style="color:${x.mir?'var(--mut)':x.res==='w'?'var(--win)':x.res==='l'?'var(--loss)':'var(--mut)'}">${x.g1}-${x.g2}</b>${x.mir?' <small class="muted">mirror</small>':''}</td><td><span class="hl">${x.ol?pic(x.ol):''}${nk(x.opp)}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No scored matches with this legend yet.</p>');
+ :(rows.length?`<div class="evgs">${evGroups.map(g=>{const t={w:0,l:0,d:0};g.rows.forEach(x=>{if(!x.mir)t[x.res]++});return `<details class="evg"><summary><span class="evd">${esc(shortD(g.ev.date))}</span><span class="evn">${esc(g.ev.name||'Untitled event')}</span><span class="evr">${t.w}-${t.l}-${t.d} <small class="muted">· ${g.rows.length} match${g.rows.length===1?'':'es'}</small></span></summary><div class="tbl"><table class="pftab lgm"><thead><tr><th>Round</th><th>Player</th><th class="n">Score</th><th>Opponent</th></tr></thead><tbody>${g.rows.map(x=>`<tr><td style="white-space:nowrap">${esc(x.tc||'R'+x.r)}</td><td>${nk(x.me)}</td><td class="n"><b style="color:${x.mir?'var(--mut)':x.res==='w'?'var(--win)':x.res==='l'?'var(--loss)':'var(--mut)'}">${x.g1}-${x.g2}</b>${x.mir?' <small class="muted">mirror</small>':''}</td><td><span class="hl">${x.ol?pic(x.ol):''}${nk(x.opp)}</span></td></tr>`).join('')}</tbody></table><p class="note" style="margin:8px 4px 4px"><span class="nk" data-goev="${esc(g.ev.id)}" role="link" tabindex="0">Open event →</span></p></div></details>`}).join('')}</div>`:'<p class="empty">No scored matches with this legend yet.</p>');
  return head+`<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:14px 0 8px">
   ${kpi(S.plays,'entries')}${kpi(pct(S.plays,A.entries),'of the field')}${kpi(rec(S),'W-L-D')}${kpi(pc(S),'win rate')}${kpi(S.wins,'event wins')}${kpi(S.tops,'top-quarter finishes')}${kpi(plist.length,'players')}
  </div><p class="note">W-L-D and win rate leave out mirror matches.</p>`+tabs+body;
