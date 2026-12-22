@@ -338,10 +338,10 @@ const artImg=(l,cls='bg')=>{const f=artSlug(l);return f?`<span class="${cls}" ar
 const CHANGELOG=[{t:'2026-12-22T03:27:00Z',lines:['Added a legends profile tab']},{t:'2026-12-21T12:43:00Z',lines:['Fixed the colors on the profile tab (shoutoutcik Maniek)','Added season filtering to player profiles']},{t:'2026-12-21T11:49:00Z',lines:['Added player profiles (very work in progress!)','Added an option to click on a player name anywhere on the site to directly go to that player\'s profile']}];
 const nk=n=>`<span class="nk" data-pnick="${esc(n)}" role="link" tabindex="0">${esc(n)}</span>`;
 const lgCell=l=>l?`<span class="lg">${pic(l)}<span>${esc(l)}</span></span>`:'–';
-const pic=l=>{const c=champ(l),t=String(l||'').split(' - ')[1]||'',f=PN[nrm(c)];const tag=DUP[c]>1&&t?`<i>${esc(t[0])}</i>`:'';
+const pic=l=>{const c=champ(l),t=String(l||'').split(' - ')[1]||'',f=PN[nrm(c)];const TG={'Wuju Master':'XP','Wuju Bladesman':'+2'},TC={'Wuju Master':'background:#a8e6a1;color:#10301a','Wuju Bladesman':'background:#f0932b;color:#2a1500'};const tag=DUP[c]>1&&t?`<i${TC[t]?` style="${TC[t]}"`:''}>${esc(TG[t]||t[0])}</i>`:'';
  return `<span class="pf" role="img" tabindex="0" title="${esc(l)}" aria-label="${esc(l)}" data-name="${esc(l)}">${f?`<img src="portraits/${f}.png" alt="" loading="lazy" width="40" height="40">`:`<b>${esc(c.replace(/[^A-Za-z]/g,'').slice(0,2)||'?')}</b>`}${tag}</span>`};
 
-let PUBLIC_BUILD='2026-12-22T04:00:00Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
+let PUBLIC_BUILD='2026-12-22T16:14:40Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
 async function loadLastPush(){try{const r=await fetch('https://api.github.com/repos/'+PUB_REPO+'/commits/main',{headers:{Accept:'application/vnd.github+json'}});if(r.ok){const j=await r.json();lastPush=j.commit?.committer?.date||null}}catch{}if(!lastPush)lastPush=PUBLIC_BUILD;if(st.page==='home')render()}
 const fmtStamp=iso=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:'long',timeStyle:'short'}).format(new Date(iso))}catch{return iso}};
 let db=null,events=[],mode='connecting',st={view:'events',draft:null,open:null,period:'all',etype:'all',season:'Radiance',loc:'all',ls:{k:'plays',d:-1},mxMin:3,pq:'',pf:'',pfq:'',pft:'legends',pfs:'all',lg:'',lgt:'matches',lgback:'',xt:[],xl:[],page:'season'};
@@ -555,12 +555,12 @@ function metaHTML(){
   <div class="kpi${champs?' art-k':''}">${champs?artImg(champs.name,'kimg'):''}<div class="v">${champs?esc(champ(champs.name))+' ×'+champs.wins:'–'}</div><div class="s">most event wins by a legend</div></div>
   <div class="kpi"><div class="v">${legs.length} legends</div><div class="s">seen across ${list.length} event${list.length===1?'':'s'} · ${A.entries} entries · ${A.matches} matches</div></div>
  </div>
- <div class="sechead" style="margin:48px 0 16px;align-items:center"><h2>Meta share</h2><div class="rtabs" role="tablist" aria-label="Show as"><button role="tab" class="rtab" data-ms="pct" aria-selected="${st.ms!=='n'}">%</button><button role="tab" class="rtab" data-ms="n" aria-selected="${st.ms==='n'}">Count</button></div></div><div class="bars">${legs.map(l=>`<div class="bar"><span class="bl">${pic(l.name)}<span>${esc(l.name)}</span></span><div class="t"><div class="f" style="width:${(l.plays/A.entries*100).toFixed(1)}%"></div></div><span title="${l.plays} of ${A.entries} entries">${st.ms==='n'?l.plays:pct(l.plays,A.entries)}</span></div>`).join('')}</div>
+ <div class="sechead" style="margin:48px 0 16px;align-items:center"><h2>Meta share</h2><div class="rtabs" role="tablist" aria-label="Show as"><button role="tab" class="rtab" data-ms="pct" aria-selected="${st.ms!=='n'}">%</button><button role="tab" class="rtab" data-ms="n" aria-selected="${st.ms==='n'}">Count</button></div></div><div class="bars">${(st.allM?legs:legs.slice(0,10)).map(l=>`<div class="bar"><span class="bl">${pic(l.name)}<span>${esc(l.name)}</span></span><div class="t"><div class="f" style="width:${(l.plays/A.entries*100).toFixed(1)}%"></div></div><span title="${l.plays} of ${A.entries} entries">${st.ms==='n'?l.plays:pct(l.plays,A.entries)}</span></div>`).join('')}</div>${legs.length>10?`<div class="row" style="justify-content:center;margin-top:16px"><button class="ghost" id="mmore">${st.allM?'Show top 10':`Show more (${legs.length-10} more)`}</button></div>`:''}
  <h2>Legend performance</h2><p class="note">Win rate counts draws as half a win and leaves out mirror matches. Matches count for a legend even when the opposing legend isn't logged.</p>
  <p class="note">Tap a column heading to sort by it; tap again to flip the order.</p>
  <div class="tbl"><table class="lperf"><thead><tr>${LCOLS.map(([k,t,n])=>`<th class="${n?'n':''}" aria-sort="${st.ls.k===k?(st.ls.d>0?'ascending':'descending'):'none'}"><button class="sorth" data-ls="${k}">${t}${st.ls.k===k?(st.ls.d>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>
- ${sortLegs(legs).map(l=>{const n=l.w+l.l+l.d,r=wr(l);return `<tr><td><b>${lgCell(l.name)}</b></td><td class="n">${l.plays}</td><td class="n">${l.w}-${l.l}-${l.d}</td><td class="n ${r==null?'':r>=.55?'w':r<=.45?'l':''}">${r==null?'–':Math.round(r*100)+'%'}${n&&n<5?' <small class="note">(small sample)</small>':''}</td><td class="n">${l.tops}</td><td class="n">${l.wins}</td><td class="mx">Played ${l.plays} · ${l.w}-${l.l}-${l.d} · Top cut ${l.tops} · Event wins ${l.wins}</td></tr>`}).join('')}
- </tbody></table></div>
+ ${(st.allLP?sortLegs(legs):sortLegs(legs).slice(0,10)).map(l=>{const n=l.w+l.l+l.d,r=wr(l);return `<tr><td><b>${lgCell(l.name)}</b></td><td class="n">${l.plays}</td><td class="n">${l.w}-${l.l}-${l.d}</td><td class="n ${r==null?'':r>=.55?'w':r<=.45?'l':''}">${r==null?'–':Math.round(r*100)+'%'}${n&&n<5?' <small class="note">(small sample)</small>':''}</td><td class="n">${l.tops}</td><td class="n">${l.wins}</td><td class="mx">Played ${l.plays} · ${l.w}-${l.l}-${l.d} · Top cut ${l.tops} · Event wins ${l.wins}</td></tr>`}).join('')}
+ </tbody></table></div>${legs.length>10?`<div class="row" style="justify-content:center;margin-top:16px"><button class="ghost" id="lpmore">${st.allLP?'Show top 10':`Show more (${legs.length-10} more)`}</button></div>`:''}
  <h2>Match-up table</h2>
  <div class="filt"><label>Show legends played at least<select id="mxmin">${[1,2,3,5,8].map(v=>`<option value="${v}"${st.mxMin==v?' selected':''}>${v} time${v>1?'s':''}</option>`).join('')}</select></label></div>
  <p class="note">Read across: the row legend’s win rate against the column legend, with the number of matches under it. Hover or tap a portrait to see the legend’s name.</p>
@@ -613,7 +613,7 @@ function paintTheme(a,b){const r=document.documentElement.style,h=DOMH[a],k=DOMH
  THEME_VARS.forEach(x=>r.setProperty(x,v[x]))}
 function clearTheme(){const r=document.documentElement.style;THEME_VARS.forEach(k=>r.removeProperty(k))}
 function profTheme(){
- clearTheme();if(st.page==='legends')document.documentElement.dataset.season='Lifetime';else if(st.page==='profile'||st.page==='legend')document.documentElement.dataset.season=st.pfs==='all'?'Lifetime':st.pfs}
+ clearTheme();if(st.page==='legends')document.documentElement.dataset.season='Home';else if(st.page==='profile'||st.page==='legend')document.documentElement.dataset.season=st.pfs==='all'?'Home':st.pfs}
 
 /* ---------- profile ---------- */
 function pfStats(nick){
@@ -649,7 +649,7 @@ function profileHTML(){
  if(!st.pf||!nicks.includes(st.pf))return head+ssel+`<p class="empty">${nicks.length?'Pick a player to see their stats.':'No events yet.'}</p>`;
  const d=pfStats(st.pf),P=d.P,n=P.w+P.l+P.d,r=wr(P);
  const fav=Object.entries(P.legends).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';
- const bestL=[...d.LG].filter(x=>x.w+x.l+x.d>=3).sort((a,b)=>wr(b)-wr(a)||(b.w+b.l+b.d)-(a.w+a.l+a.d))[0];
+ const bestL=[...d.LG].filter(x=>x.w+x.l+x.d>=5).sort((a,b)=>wr(b)-wr(a)||(b.w+b.l+b.d)-(a.w+a.l+a.d))[0];
  const opps=Object.entries(P.vs).map(([k,v])=>({nick:k,...v,n:v.w+v.l+v.d})).sort((a,b)=>b.n-a.n||a.nick.localeCompare(b.nick));
  const rec=x=>`${x.w}-${x.l}-${x.d}`,pc=x=>{const v=wr(x);return v==null?'–':Math.round(v*100)+'%'};
  const kpi=(v,l)=>`<div class="kpi" style="min-height:104px;padding:18px"><div class="v" style="font-size:clamp(24px,2.6vw,30px);white-space:nowrap">${v}</div><div class="s">${l}</div></div>`;
@@ -658,7 +658,7 @@ function profileHTML(){
  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:14px 0 8px">
   ${kpi(P.events,'events played')}${kpi(rec(P),'W-L-D')}${kpi(pc(P),'win rate')}${kpi(P.wins,'event wins')}${kpi(d.tops,'top-quarter finishes')}${kpi(P.gw+'-'+P.gl,'games won-lost')}
  </div>
- <div style="display:flex;flex-wrap:wrap;gap:10px 36px;margin:14px 0 4px;align-items:center"><div class="note" style="display:flex;gap:10px;align-items:center;margin:0"><span>Favourite legend</span>${fav?lgCell(fav):'–'}${domIcons(fav)}</div>${bestL?`<div class="note" style="display:flex;gap:10px;align-items:center;margin:0"><span>Best legend (3+ matches)</span>${lgCell(bestL.name)}<b>${pc(bestL)}</b></div>`:''}</div>
+ <div style="display:flex;flex-wrap:wrap;gap:10px 36px;margin:14px 0 4px;align-items:center"><div class="note" style="display:flex;gap:10px;align-items:center;margin:0"><span>Favourite legend</span>${fav?lgCell(fav):'–'}${domIcons(fav)}</div>${bestL?`<div class="note" style="display:flex;gap:10px;align-items:center;margin:0"><span>Best legend (5+ matches)</span>${lgCell(bestL.name)}<b>${pc(bestL)}</b></div>`:''}</div>
  <div class="rtabs" role="tablist" style="margin:26px 0 16px">${[['legends','Legends played'],['against','Against legends'],['opps','Opponents'],['history','Event history']].map(([k,t])=>`<button role="tab" class="rtab" data-pft="${k}" aria-selected="${st.pft===k}">${t}</button>`).join('')}</div>
  ${st.pft==='against'?`${d.VL.length?`<div class="tbl"><table class="pftab"><thead><tr><th>Opponent legend</th><th class="n">Matches</th><th class="n">W-L-D</th><th class="n">Win rate</th></tr></thead><tbody>${[...d.VL].sort((a,b)=>(b.w+b.l+b.d)-(a.w+a.l+a.d)).slice(0,10).map(x=>`<tr><td>${lgCell(x.name)}</td><td class="n">${x.w+x.l+x.d}</td><td class="n">${rec(x)}</td><td class="n"><b>${pc(x)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No opponent legends known yet.</p>'}`:st.pft==='opps'?`${opps.length?`<div class="tbl"><table class="pftab"><thead><tr><th>Opponent</th><th class="n">Matches</th><th class="n">W-L-D</th></tr></thead><tbody>${opps.slice(0,10).map(x=>`<tr><td><button class="ghost" data-pf="${esc(x.nick)}" style="padding:0;min-height:0;font-weight:600">${esc(x.nick)}</button></td><td class="n">${x.n}</td><td class="n">${rec(x)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No matches yet.</p>'}`:st.pft==='history'?`<div class="tbl"><table class="pftab hist"><thead><tr><th>Date</th><th>Event</th><th class="n">Place</th><th class="n">Points</th><th class="n">W-L-D</th><th>Legend</th></tr></thead><tbody>${d.hist.map(h=>`<tr><td style="white-space:nowrap">${esc(shortD(h.ev.date))}</td><td><span class="nk" data-goev="${esc(h.ev.id)}" role="link" tabindex="0">${esc(h.ev.name||'Untitled event')}</span>${h.tc?` <small class="muted">· ${esc(h.tc)}</small>`:''}</td><td class="n"><b>${place(h)}</b></td><td class="n">${h.r.pts}</td><td class="n">${h.r.w}-${h.r.l}-${h.r.d}</td><td>${h.legend?`<span class="hl">${pic(h.legend)}<span class="hn">${esc(h.legend)}</span></span>`:'–'}</td></tr>`).join('')}</tbody></table></div>`:`${d.LG.length?`<div class="tbl"><table class="pftab"><thead><tr><th>Legend</th><th class="n">Matches</th><th class="n">W-L-D</th><th class="n">Win rate</th></tr></thead><tbody>${[...d.LG].sort((a,b)=>(b.w+b.l+b.d)-(a.w+a.l+a.d)).map(x=>`<tr><td>${lgCell(x.name)}</td><td class="n">${x.w+x.l+x.d}</td><td class="n">${rec(x)}</td><td class="n"><b>${pc(x)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No legends filled in for this player yet.</p>'}`}`;
 }
@@ -749,6 +749,8 @@ document.addEventListener('click',async ev=>{
  if(b.dataset.lgt){st.lgt=b.dataset.lgt;render();document.querySelector(`[data-lgt="${b.dataset.lgt}"]`)?.focus();return}
  if(b.dataset.pft){st.pft=b.dataset.pft;render();document.querySelector(`[data-pft="${b.dataset.pft}"]`)?.focus();return}
  if(b.dataset.pf!==undefined){st.pf=b.dataset.pf;st.pfq=b.dataset.pf;render();scrollTo({top:0});return}
+ if(b.id==='lpmore'){st.allLP=!st.allLP;render();return}
+ if(b.id==='mmore'){st.allM=!st.allM;render();return}
  if(b.id==='lmore'){st.allL=!st.allL;render();return}
  if(b.id==='pmore'){st.allp=!st.allp;render();return}
  if(b.id==='xclr'){st.xt=[];st.xl=[];render();return}
