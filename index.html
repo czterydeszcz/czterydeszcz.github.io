@@ -333,7 +333,7 @@ const lgCell=l=>l?`<span class="lg">${pic(l)}<span>${esc(l)}</span></span>`:'–
 const pic=l=>{const c=champ(l),t=String(l||'').split(' - ')[1]||'',f=PN[nrm(c)];const tag=DUP[c]>1&&t?`<i>${esc(t[0])}</i>`:'';
  return `<span class="pf" role="img" tabindex="0" title="${esc(l)}" aria-label="${esc(l)}" data-name="${esc(l)}">${f?`<img src="portraits/${f}.png" alt="" loading="lazy" width="40" height="40">`:`<b>${esc(c.replace(/[^A-Za-z]/g,'').slice(0,2)||'?')}</b>`}${tag}</span>`};
 
-let PUBLIC_BUILD='2026-12-21T17:58:09Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
+let PUBLIC_BUILD='2026-12-22T03:07:44Z',PUB_REPO='czterydeszcz/czterydeszcz.github.io',lastPush=null;
 async function loadLastPush(){try{const r=await fetch('https://api.github.com/repos/'+PUB_REPO+'/commits/main',{headers:{Accept:'application/vnd.github+json'}});if(r.ok){const j=await r.json();lastPush=j.commit?.committer?.date||null}}catch{}if(!lastPush)lastPush=PUBLIC_BUILD;if(st.page==='home')render()}
 const fmtStamp=iso=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:'long',timeStyle:'short'}).format(new Date(iso))}catch{return iso}};
 let db=null,events=[],mode='connecting',st={view:'events',draft:null,open:null,period:'all',etype:'all',season:'Radiance',loc:'all',ls:{k:'plays',d:-1},mxMin:3,pq:'',pf:'',pfq:'',pft:'legends',pfs:'all',xt:[],xl:[],page:'season'};
@@ -418,7 +418,8 @@ function analyse(list){
    const la=map[m.a],lb=map[m.b],ra=m.ga>m.gb?'w':m.ga<m.gb?'l':'d',rb=ra==='w'?'l':ra==='l'?'w':'d';
    const pa=pl(m.a),pb=pl(m.b);pa[ra]++;pb[rb]++;pa.gw+=m.ga;pa.gl+=m.gb;pb.gw+=m.gb;pb.gl+=m.ga;pa.seq.push(ra);pb.seq.push(rb);
    (pa.vs[m.b]??={w:0,l:0,d:0})[ra]++;(pb.vs[m.a]??={w:0,l:0,d:0})[rb]++;
-   if(la&&lb&&la!==lb){lg(la)[ra]++;lg(lb)[rb]++;
+   if(la&&la!==lb)lg(la)[ra]++;if(lb&&la!==lb)lg(lb)[rb]++;
+   if(la&&lb&&la!==lb){
     (MX[la]??={})[lb]??={w:0,l:0,d:0};MX[la][lb][ra]++;(MX[lb]??={})[la]??={w:0,l:0,d:0};MX[lb][la][rb]++}
   });
  });
@@ -545,7 +546,7 @@ function metaHTML(){
   <div class="kpi"><div class="v">${legs.length} legends</div><div class="s">seen across ${list.length} event${list.length===1?'':'s'} · ${A.entries} entries · ${A.matches} matches</div></div>
  </div>
  <div class="sechead" style="margin:48px 0 16px;align-items:center"><h2>Meta share</h2><div class="rtabs" role="tablist" aria-label="Show as"><button role="tab" class="rtab" data-ms="pct" aria-selected="${st.ms!=='n'}">%</button><button role="tab" class="rtab" data-ms="n" aria-selected="${st.ms==='n'}">Count</button></div></div><div class="bars">${legs.map(l=>`<div class="bar"><span class="bl">${pic(l.name)}<span>${esc(l.name)}</span></span><div class="t"><div class="f" style="width:${(l.plays/A.entries*100).toFixed(1)}%"></div></div><span title="${l.plays} of ${A.entries} entries">${st.ms==='n'?l.plays:pct(l.plays,A.entries)}</span></div>`).join('')}</div>
- <h2>Legend performance</h2><p class="note">Win rate counts draws as half a win and leaves out mirror matches.</p>
+ <h2>Legend performance</h2><p class="note">Win rate counts draws as half a win and leaves out mirror matches. Matches count for a legend even when the opposing legend isn't logged.</p>
  <p class="note">Tap a column heading to sort by it; tap again to flip the order.</p>
  <div class="tbl"><table class="lperf"><thead><tr>${LCOLS.map(([k,t,n])=>`<th class="${n?'n':''}" aria-sort="${st.ls.k===k?(st.ls.d>0?'ascending':'descending'):'none'}"><button class="sorth" data-ls="${k}">${t}${st.ls.k===k?(st.ls.d>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>
  ${sortLegs(legs).map(l=>{const n=l.w+l.l+l.d,r=wr(l);return `<tr><td><b>${lgCell(l.name)}</b></td><td class="n">${l.plays}</td><td class="n">${l.w}-${l.l}-${l.d}</td><td class="n ${r==null?'':r>=.55?'w':r<=.45?'l':''}">${r==null?'–':Math.round(r*100)+'%'}${n&&n<5?' <small class="note">(small sample)</small>':''}</td><td class="n">${l.tops}</td><td class="n">${l.wins}</td><td class="mx">Played ${l.plays} · ${l.w}-${l.l}-${l.d} · Top cut ${l.tops} · Event wins ${l.wins}</td></tr>`}).join('')}
